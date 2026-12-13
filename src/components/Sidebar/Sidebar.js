@@ -17,6 +17,7 @@ export const NAV_ITEMS = [
   { id: 'viva', label: 'Viva Preparation', icon: '💬' },
   { id: 'experiments', label: 'My Experiments', icon: '⚗' },
   { id: 'progress', label: 'Learning Progress', icon: '◔' },
+  { id: 'about', label: 'About ElecSpark', icon: '✦' },
   { id: 'settings', label: 'Settings', icon: '⚙' }
 ];
 
@@ -28,16 +29,19 @@ export function Sidebar({ activePage, onNavigate, isOpen, onClose, analogPct, di
         <div className="p-4 border-b" style=${{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center font-mono font-bold text-sm"
-                   style=${{ background: 'linear-gradient(135deg, #06b6d4, #8b5cf6)', color: '#fff', boxShadow: '0 0 18px rgba(6,182,212,0.4)' }}>
-                Eλ
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                   style=${{ background: 'linear-gradient(135deg, #f59e0b, #06b6d4)', boxShadow: '0 0 20px rgba(245,158,11,0.35)' }}>
+                <svg viewBox="0 0 28 28" className="w-6 h-6" aria-label="ElecSpark Logo">
+                  <path d="M15.5 2.5 L6.5 15 H13.5 L11.5 25.5 L21.5 12.5 H14.5 Z" fill="#050811" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" />
+                </svg>
               </div>
-              <div>
-                <div className="font-display font-bold text-base tracking-tight" style=${{ color: 'var(--text-primary)' }}>
-                  ElectroLab
+              <div className="min-w-0">
+                <div className="font-display font-bold text-base tracking-tight flex items-center gap-1.5" style=${{ color: 'var(--text-primary)' }}>
+                  <span>ElecSpark</span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style=${{ background: 'rgba(245,158,11,0.16)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.35)' }}>PRO</span>
                 </div>
-                <div className="text-[11px] font-mono" style=${{ color: 'var(--accent-cyan-bright)' }}>
-                  Learn. Design. Simulate.
+                <div className="text-[10px] font-mono truncate" style=${{ color: 'var(--accent-cyan-bright)' }}>
+                  Simulate Real-Time
                 </div>
               </div>
             </div>

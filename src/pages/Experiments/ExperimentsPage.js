@@ -19,7 +19,7 @@ export function ExperimentsPage({ savedExperiments, onLoadExperiment, onDeleteEx
         </div>
         ${savedExperiments.length > 0 && html`
           <button
-            onClick=${() => downloadTextFile('electrolab-experiments.json', JSON.stringify(savedExperiments, null, 2), 'application/json')}
+            onClick=${() => downloadTextFile('elecspark-experiments.json', JSON.stringify(savedExperiments, null, 2), 'application/json')}
             className="lab-btn lab-btn-secondary text-xs"
           >
             ⬇ Export All (JSON)

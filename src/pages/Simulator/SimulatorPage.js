@@ -527,19 +527,28 @@ export function SimulatorPage({
         `
         : html`
           <!-- DIGITAL LOGIC SIMULATOR -->
-          <div className="lab-panel p-3 flex flex-wrap gap-1.5">
-            ${DIGITAL_CIRCUIT_DEFS.map((d) => html`
-              <button
-                key=${d.id}
-                onClick=${() => selectDigitalCircuit(d.id)}
-                className="px-3 py-1.5 rounded-lg text-xs font-mono"
-                style=${digitalId === d.id
-                  ? { background: 'rgba(139,92,246,0.22)', color: '#c4b5fd', border: '1px solid var(--accent-purple)' }
-                  : { background: 'var(--bg-input)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}
-              >
-                ${d.name}
-              </button>
-            `)}
+          <div className="lab-panel p-3 space-y-2.5">
+            ${['Fundamental Logic Gates', 'Universal Gate Implementations', 'Arithmetic Circuits', 'Combinational MSI', 'Sequential Circuits'].map((grp) => {
+              const items = DIGITAL_CIRCUIT_DEFS.filter((d) => d.group === grp);
+              if (items.length === 0) return null;
+              return html`
+                <div key=${grp} className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded" style=${{ color: '#fbbf24', background: 'rgba(245,158,11,0.1)' }}>${grp}:</span>
+                  ${items.map((d) => html`
+                    <button
+                      key=${d.id}
+                      onClick=${() => selectDigitalCircuit(d.id)}
+                      className="px-2.5 py-1 rounded-lg text-xs font-mono transition-all"
+                      style=${digitalId === d.id
+                        ? { background: 'rgba(139,92,246,0.24)', color: '#c4b5fd', border: '1px solid var(--accent-purple)' }
+                        : { background: 'var(--bg-input)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}
+                    >
+                      ${d.name}
+                    </button>
+                  `)}
+                </div>
+              `;
+            })}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -549,7 +558,21 @@ export function SimulatorPage({
                   <div className="text-xs font-mono" style=${{ color: 'var(--text-muted)' }}>${currentDigDef.group}</div>
                   <h3 className="font-display font-bold text-lg" style=${{ color: 'var(--text-primary)' }}>${currentDigDef.name}</h3>
                   <div className="text-xs font-mono mt-1" style=${{ color: 'var(--accent-cyan-bright)' }}>${currentDigDef.formula}</div>
+                  ${currentDigDef.ic && html`<div className="text-[11px] font-mono mt-1" style=${{ color: '#fbbf24' }}>IC Reference: ${currentDigDef.ic}</div>`}
                 </div>
+                ${currentDigDef.principle && html`
+                  <div className="p-2.5 rounded-lg text-xs leading-relaxed" style=${{ background: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+                    <strong style=${{ color: 'var(--text-primary)' }}>Working Principle:</strong> ${currentDigDef.principle}
+                  </div>
+                `}
+                ${currentDigDef.applications && html`
+                  <div className="text-xs space-y-1">
+                    <div className="font-mono font-semibold" style=${{ color: '#34d399' }}>Practical Applications:</div>
+                    <ul className="list-disc pl-4 space-y-0.5" style=${{ color: 'var(--text-secondary)' }}>
+                      ${currentDigDef.applications.map((app) => html`<li key=${app}>${app}</li>`)}
+                    </ul>
+                  </div>
+                `}
 
                 ${currentDigDef.inputs.length > 0 && html`
                   <div className="space-y-2">

@@ -14,7 +14,7 @@ export const HARDWARE_LABS = [
   },
   {
     id: 'hw_resistors', title: '2. Resistor Connections (Series & Parallel)', category: 'Passive Bench',
-    softwareTasks: ['Simulate Series & Parallel Resistors in ElectroLab'],
+    softwareTasks: ['Simulate Series & Parallel Resistors in ElecSpark'],
     hardwareTasks: ['Decode color bands visually, then verify actual Ω on physical DMM', 'Measure individual voltage drops V1, V2 across physical resistors'],
     components: ['1 kΩ, 2.2 kΩ, 4.7 kΩ (1/4 W resistors)', '5 V DC Power Supply', 'Digital Multimeter'],
     pinNotes: 'Non-polarized; bend leads at 90° gently to avoid fatiguing end caps.',
@@ -134,7 +134,7 @@ export const HARDWARE_LABS = [
   },
   {
     id: 'hw_oscilloscope', title: '12. Oscilloscope Usage & Probe Compensation', category: 'Test Equipment',
-    softwareTasks: ['Practice Time/Div, Volt/Div, and Triggering in ElectroLab Virtual Oscilloscope'],
+    softwareTasks: ['Practice Time/Div, Volt/Div, and Triggering in ElecSpark Virtual Oscilloscope'],
     hardwareTasks: ['Clip 10× probe to front-panel 1 kHz 3 Vpp CAL square terminal', 'Adjust trimmer screw until square corners are sharp (no overshoot/rounding)'],
     components: ['Dual-Channel Oscilloscope', '1×/10× Switchable Passive Probe'],
     pinNotes: 'Verify probe attenuation (1× vs 10×) matches the oscilloscope channel menu setting or voltage readings will be off by 10×.',
@@ -158,7 +158,7 @@ export const HARDWARE_LABS = [
   },
   {
     id: 'hw_psu', title: '14. Bench DC Power Supply Usage', category: 'Test Equipment',
-    softwareTasks: ['Plan expected supply current from ElectroLab Simulator'],
+    softwareTasks: ['Plan expected supply current from ElecSpark Simulator'],
     hardwareTasks: ['Set voltage BEFORE connecting circuit', 'Set safe Current Limit (CC protection) e.g. 100–200 mA before powering prototype'],
     components: ['Dual-Channel Bench DC Power Supply', 'Banana-to-Clip leads'],
     pinNotes: 'Setting a 150 mA current limit protects breadboard components from smoke if you accidentally miswire a rail.',

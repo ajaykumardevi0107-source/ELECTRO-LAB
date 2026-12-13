@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { html } from '../../utilities/reactHtml.js';
 
-const STORAGE_KEY = 'electrolab_google_docs_urls_v1';
+const STORAGE_KEY = 'elecspark_google_docs_urls_v1';
 
 const DEFAULT_STUDY_DOCS = [
   {
@@ -130,12 +130,12 @@ export function GoogleDocsLibraryPage() {
   const handleDownloadOfflineSheet = () => {
     const content = `<!doctype html><html><head><meta charset="utf-8"><title>${selectedDoc.title}</title>
 <style>body{font-family:system-ui,sans-serif;max-width:780px;margin:40px auto;padding:24px;line-height:1.6;color:#0f172a}h1{color:#0369a1}pre{background:#f1f5f9;padding:12px;border-radius:8px;font-family:monospace}</style>
-</head><body><h1>${selectedDoc.title}</h1><p><strong>ElectroLab Study Material</strong></p><p>${selectedDoc.desc}</p><h2>Engineering Summary</h2><p>${selectedDoc.offlineSummary}</p><h2>Key Equations</h2><pre>${selectedDoc.equations.join('\n')}</pre></body></html>`;
+</head><body><h1>${selectedDoc.title}</h1><p><strong>ElecSpark Study Material</strong></p><p>${selectedDoc.desc}</p><h2>Engineering Summary</h2><p>${selectedDoc.offlineSummary}</p><h2>Key Equations</h2><pre>${selectedDoc.equations.join('\n')}</pre></body></html>`;
     const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${selectedDoc.id}_electrolab_notes.html`;
+    a.download = `${selectedDoc.id}_elecspark_notes.html`;
     a.click();
     URL.revokeObjectURL(url);
   };

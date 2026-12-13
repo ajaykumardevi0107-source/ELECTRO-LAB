@@ -15,6 +15,7 @@ import { HardwareLabPage } from './pages/HardwareLab/HardwareLabPage.js';
 import { CalculationsPage } from './pages/Calculations/CalculationsPage.js';
 import { ExaminationPage, VivaPreparationPage } from './pages/Examination/ExaminationPage.js';
 import { ExperimentsPage, LearningProgressPage, SettingsPage } from './pages/Experiments/ExperimentsPage.js';
+import { AboutPage } from './pages/About/AboutPage.js';
 import { ANALOG_MODULES, buildAnalogTopicCatalog } from './data/analogTopics/analogCurriculum.js';
 import { DIGITAL_MODULES, buildDigitalTopicCatalog } from './data/digitalTopics/digitalCurriculum.js';
 import {
@@ -218,6 +219,8 @@ export function App() {
           digitalTopics=${digitalTopics}
           onNavigate=${setActivePage}
         />`;
+      case 'about':
+        return html`<${AboutPage} onNavigate=${setActivePage} />`;
       case 'settings':
         return html`<${SettingsPage}
           userState=${userState}
@@ -260,6 +263,20 @@ export function App() {
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
           ${renderPage()}
         </main>
+
+        <footer className="px-4 sm:px-6 py-4 border-t text-xs font-mono flex flex-wrap items-center justify-between gap-3"
+                style=${{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
+          <div>
+            <strong style=${{ color: 'var(--text-primary)' }}>ElecSpark – Interactive Electronics Learning & Simulation Platform</strong>
+            <span className="hidden sm:inline"> • Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering.</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick=${() => setActivePage('analog')} className="hover:underline" style=${{ color: 'var(--accent-cyan-bright)' }}>Analog</button>
+            <button onClick=${() => setActivePage('digital')} className="hover:underline" style=${{ color: '#a78bfa' }}>Digital</button>
+            <button onClick=${() => setActivePage('simulator')} className="hover:underline" style=${{ color: '#fbbf24' }}>Simulator</button>
+            <button onClick=${() => setActivePage('about')} className="hover:underline" style=${{ color: 'var(--text-secondary)' }}>About</button>
+          </div>
+        </footer>
       </div>
     </div>
   `;

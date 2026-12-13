@@ -1,4 +1,4 @@
-const CACHE_NAME = 'electrolab-app-v1';
+const CACHE_NAME = 'elecspark-app-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

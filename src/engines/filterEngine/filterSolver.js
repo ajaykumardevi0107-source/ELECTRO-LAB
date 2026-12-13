@@ -1,5 +1,5 @@
 /**
- * ElectroLab Filter & Frequency Response Mathematical Engine
+ * ElecSpark Filter & Frequency Response Mathematical Engine
  * Pure complex-impedance & transfer-function solver for:
  *  - rl_lpf  (Series RL Low-Pass, output across R)
  *  - rc_lpf  (Series RC Low-Pass, output across C)

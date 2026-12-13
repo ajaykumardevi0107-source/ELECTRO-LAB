@@ -77,7 +77,7 @@ const CHAPTER_SPECS = [
       ['The stopband slope of a single-stage practical RC or RL filter is:', '-20 dB/decade (-6 dB/octave)', '-40 dB/decade', '-3 dB/decade', '0 dB/decade', 0, 'Each single reactive pole contributes -20 dB per factor of 10 in frequency.'],
       ['At f = 2·fc, what is the practical 1st-order LPF output amplitude ratio?', '1/√5 ≈ 0.447 (-6.99 dB)', '0 (complete block)', '0.707', '0.500', 0, '|H| = 1/√(1 + 2²) = 1/√5 = 0.4472.'],
       ['Why do real capacitors degrade ultra-high-frequency filter performance?', 'Lead inductance (ESL) and ESR', 'Infinite Q factor', 'Zero permittivity', 'Negative capacitance', 0, 'Real-world component ESR and ESL create self-resonance above which bypass efficiency drops.'],
-      ['Which button lets you inspect brick-wall vs real-world curves directly in ElectroLab?', 'Ideal vs Practical Toggle', 'K-Map Minifier', '555 Astable Selector', 'Shockley Diode Lock', 0, 'Use the [IDEAL] [PRACTICAL] [BOTH] toggle in the Frequency Response module.']
+      ['Which button lets you inspect brick-wall vs real-world curves directly in ElecSpark?', 'Ideal vs Practical Toggle', 'K-Map Minifier', '555 Astable Selector', 'Shockley Diode Lock', 0, 'Use the [IDEAL] [PRACTICAL] [BOTH] toggle in the Frequency Response module.']
     ]
   },
   {

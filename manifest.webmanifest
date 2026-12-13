@@ -1,12 +1,12 @@
 {
-  "name": "ElectroLab — Analog & Digital Virtual Lab",
-  "short_name": "ElectroLab",
-  "description": "Interactive Electronics Learning, Circuit Schematics, Analog & Digital Simulation, and Oscilloscope Lab",
+  "name": "ElecSpark – Interactive Electronics Learning & Simulation Platform",
+  "short_name": "ElecSpark",
+  "description": "Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#060a13",
-  "theme_color": "#06b6d4",
+  "background_color": "#050811",
+  "theme_color": "#f59e0b",
   "icons": [
     {
       "src": "./src/assets/icon-192.png",

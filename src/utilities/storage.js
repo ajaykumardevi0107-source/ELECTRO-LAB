@@ -1,5 +1,6 @@
-const LS_KEY = 'electrolab_state_v1';
-const DB_NAME = 'ElectroLabDB';
+const LS_KEY = 'elecspark_state_v1';
+const LEGACY_LS_KEY = 'electrolab_state_v1';
+const DB_NAME = 'ElecSparkDB';
 const DB_VERSION = 1;
 const STORE_EXPERIMENTS = 'experiments';
 
@@ -22,7 +23,7 @@ export const DEFAULT_USER_STATE = {
 
 export function loadUserState() {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem(LEGACY_LS_KEY);
     if (!raw) return { ...DEFAULT_USER_STATE };
     const parsed = JSON.parse(raw);
     const today = new Date().toISOString().slice(0, 10);
@@ -63,7 +64,7 @@ function openDB() {
   });
 }
 
-const LS_EXP_FALLBACK = 'electrolab_experiments_fallback_v1';
+const LS_EXP_FALLBACK = 'elecspark_experiments_fallback_v1';
 
 export async function getAllSavedExperiments() {
   try {
@@ -126,7 +127,7 @@ export async function deleteExperimentRecord(id) {
 
 export function buildExperimentMarkdownReport(exp) {
   const lines = [
-    `# ElectroLab Experiment Report: ${exp.name}`,
+    `# ElecSpark Experiment Report: ${exp.name}`,
     ``,
     `- **Circuit Type**: ${exp.circuitLabel || exp.circuitId}`,
     `- **Category**: ${exp.category || 'Analog/Digital Lab'}`,

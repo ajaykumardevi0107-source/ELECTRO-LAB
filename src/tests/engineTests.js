@@ -240,6 +240,35 @@ export function runAllTests() {
   const fsTT = generateTruthTable('FULL_SUBTRACTOR');
   assert('Full Subtractor 8-row truth table 100% exact', fsTT.rows.length === 8 && fsTT.rows.every((r) => r.outputs.Diff === (r.inputs.A ^ r.inputs.B ^ r.inputs.Bin)));
 
+  // All 7 Fundamental Logic Gates + 6 Universal Gate Implementations + 1-Bit Comparator
+  const expectedGates = {
+    AND: (a, b) => a & b,
+    OR: (a, b) => a | b,
+    NAND: (a, b) => (a & b) ^ 1,
+    NOR: (a, b) => (a | b) ^ 1,
+    XOR: (a, b) => a ^ b,
+    XNOR: (a, b) => (a ^ b) ^ 1,
+    AND_USING_NAND: (a, b) => a & b,
+    OR_USING_NAND: (a, b) => a | b,
+    OR_USING_NOR: (a, b) => a | b,
+    AND_USING_NOR: (a, b) => a & b
+  };
+  const gatesOk = Object.entries(expectedGates).every(([gid, fn]) => {
+    const tt = generateTruthTable(gid);
+    return tt.rows.length === 4 && tt.rows.every((r) => r.outputs.Y === fn(r.inputs.A, r.inputs.B));
+  });
+  const notOk = ['NOT', 'NOT_USING_NAND', 'NOT_USING_NOR'].every((nid) => {
+    const tt = generateTruthTable(nid);
+    return tt.rows.length === 2 && tt.rows.every((r) => r.outputs.Y === (r.inputs.A ^ 1));
+  });
+  const compTT = generateTruthTable('COMPARATOR_1BIT');
+  const compOk = compTT.rows.length === 4 && compTT.rows.every((r) =>
+    r.outputs.GT === (r.inputs.A > r.inputs.B ? 1 : 0) &&
+    r.outputs.EQ === (r.inputs.A === r.inputs.B ? 1 : 0) &&
+    r.outputs.LT === (r.inputs.A < r.inputs.B ? 1 : 0)
+  );
+  assert('All 7 Fundamental Gates + 6 Universal Gate Implementations + Comparator 100% exact', gatesOk && notOk && compOk, `gates=${gatesOk}, not=${notOk}, comp=${compOk}`);
+
   const calcMul = ANALOG_CALCULATORS.find((c) => c.id === 'analog_multiplier_ic').compute({ vx: 4, vy: -2.5, k: 10, vs: 15 });
   const calcRlc = ANALOG_CALCULATORS.find((c) => c.id === 'rlc_resonance').compute({ r: 100, lMh: 25, cNf: 1000 });
   assert('New Calculators (Analog Multiplier & RLC Resonance) match analytical values', calcMul.main.includes('Ideal: -1.000 V') && calcRlc.main.includes('Q = 1.58'), `${calcMul.main} | ${calcRlc.main}`);

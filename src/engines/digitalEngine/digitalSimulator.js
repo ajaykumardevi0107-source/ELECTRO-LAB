@@ -1,20 +1,105 @@
 export const DIGITAL_CIRCUIT_DEFS = [
-  { id: 'AND', name: 'AND Gate', group: 'Basic Gates', inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = A · B' },
-  { id: 'OR', name: 'OR Gate', group: 'Basic Gates', inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = A + B' },
-  { id: 'NOT', name: 'NOT Gate (Inverter)', group: 'Basic Gates', inputs: ['A'], outputs: ['Y'], formula: "Y = A'" },
-  { id: 'NAND', name: 'NAND Gate (Universal)', group: 'Universal & Derived Gates', inputs: ['A', 'B'], outputs: ['Y'], formula: "Y = (A · B)'" },
-  { id: 'NOR', name: 'NOR Gate (Universal)', group: 'Universal & Derived Gates', inputs: ['A', 'B'], outputs: ['Y'], formula: "Y = (A + B)'" },
-  { id: 'XOR', name: 'XOR Gate', group: 'Universal & Derived Gates', inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = A ⊕ B' },
-  { id: 'XNOR', name: 'XNOR Gate', group: 'Universal & Derived Gates', inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = (A ⊕ B)\'' },
+  {
+    id: 'AND', name: 'AND Gate', group: 'Fundamental Logic Gates',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = A · B',
+    ic: '74HC08 (Quad 2-Input AND)',
+    principle: 'Outputs HIGH (1) if and only if BOTH inputs A and B are HIGH (1). Analogous to two switches wired in series.',
+    applications: ['Hardware safety interlocks', 'Clock-enable gating', 'Address decoding & bit masking']
+  },
+  {
+    id: 'OR', name: 'OR Gate', group: 'Fundamental Logic Gates',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = A + B',
+    ic: '74HC32 (Quad 2-Input OR)',
+    principle: 'Outputs HIGH (1) whenever AT LEAST ONE input (A or B or both) is HIGH (1). Analogous to two switches wired in parallel.',
+    applications: ['Multi-sensor alarm triggers', 'Interrupt request combining', 'Fault aggregation buses']
+  },
+  {
+    id: 'NOT', name: 'NOT Gate (Inverter)', group: 'Fundamental Logic Gates',
+    inputs: ['A'], outputs: ['Y'], formula: 'Y = A\u0304',
+    ic: '74HC04 (Hex Inverter)',
+    principle: 'Single-input inverter producing the logical complement of A: HIGH (1) becomes LOW (0) and LOW (0) becomes HIGH (1).',
+    applications: ['Active-LOW reset/enable generation', 'Signal level inversion', 'Ring oscillator & clock buffering']
+  },
+  {
+    id: 'NAND', name: 'NAND Gate (Universal)', group: 'Fundamental Logic Gates',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = (A · B)\u0304',
+    ic: '74HC00 (Quad 2-Input NAND)',
+    principle: 'Equivalent to an AND gate followed by a NOT inverter. Outputs LOW (0) ONLY when both inputs A and B are HIGH (1). Functionally complete.',
+    applications: ['Universal gate synthesis of all Boolean logic', 'Active-LOW memory chip-select decoding', 'SR NAND latch memory cells']
+  },
+  {
+    id: 'NOR', name: 'NOR Gate (Universal)', group: 'Fundamental Logic Gates',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = (A + B)\u0304',
+    ic: '74HC02 (Quad 2-Input NOR)',
+    principle: 'Equivalent to an OR gate followed by a NOT inverter. Outputs HIGH (1) ONLY when both inputs A and B are LOW (0). Functionally complete.',
+    applications: ['Universal NOR-only ASIC/CMOS logic synthesis', 'SR NOR latch bistable memory', 'Zero-detection status flags']
+  },
+  {
+    id: 'XOR', name: 'XOR Gate', group: 'Fundamental Logic Gates',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = A ⊕ B',
+    ic: '74HC86 (Quad 2-Input XOR)',
+    principle: 'Exclusive-OR outputs HIGH (1) when inputs DIFFER (A ≠ B) and LOW (0) when inputs match. Implements modulo-2 addition.',
+    applications: ['Half/Full Adder Sum computation', 'Even/Odd parity generators & checkers', 'Controlled binary inverter & phase detector']
+  },
+  {
+    id: 'XNOR', name: 'XNOR Gate', group: 'Fundamental Logic Gates',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = (A ⊕ B)\u0304',
+    ic: '74HC266 (Quad 2-Input XNOR)',
+    principle: 'Equivalence (coincidence) gate outputting HIGH (1) when both inputs are EQUAL (both 0 or both 1).',
+    applications: ['1-bit & multi-bit magnitude equality comparators', 'Error-detection matching', 'Lock-in phase comparison']
+  },
+  {
+    id: 'NOT_USING_NAND', name: 'NOT using NAND', group: 'Universal Gate Implementations',
+    inputs: ['A'], outputs: ['Y'], formula: 'Y = (A · A)\u0304 = A\u0304',
+    ic: '1 × 74HC00 NAND Gate',
+    principle: 'Tying both inputs of a NAND gate to input A forces (A · A)\u0304 = A\u0304, realizing a single-input inverter.',
+    applications: ['Minimizing IC types on PCB using only 74HC00 quad NAND chips']
+  },
+  {
+    id: 'AND_USING_NAND', name: 'AND using NAND', group: 'Universal Gate Implementations',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = ((A · B)\u0304 · (A · B)\u0304)\u0304 = A · B',
+    ic: '2 × 74HC00 NAND Gates',
+    principle: 'First NAND produces (A · B)\u0304; second tied-input NAND inverts it back to A · B.',
+    applications: ['Synthesizing AND logic in pure NAND-NAND arrays']
+  },
+  {
+    id: 'OR_USING_NAND', name: 'OR using NAND', group: 'Universal Gate Implementations',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = (A\u0304 · B\u0304)\u0304 = A + B',
+    ic: '3 × 74HC00 NAND Gates',
+    principle: 'By De Morgan’s Theorem, inverting A and B with two NAND inverters and feeding them into a third NAND yields (A\u0304 · B\u0304)\u0304 = A + B.',
+    applications: ['Implementing SOP OR stage purely with NAND gates']
+  },
+  {
+    id: 'NOT_USING_NOR', name: 'NOT using NOR', group: 'Universal Gate Implementations',
+    inputs: ['A'], outputs: ['Y'], formula: 'Y = (A + A)\u0304 = A\u0304',
+    ic: '1 × 74HC02 NOR Gate',
+    principle: 'Tying both inputs of a NOR gate to input A forces (A + A)\u0304 = A\u0304, acting as an inverter.',
+    applications: ['Minimizing IC types using only 74HC02 quad NOR chips']
+  },
+  {
+    id: 'OR_USING_NOR', name: 'OR using NOR', group: 'Universal Gate Implementations',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = ((A + B)\u0304 + (A + B)\u0304)\u0304 = A + B',
+    ic: '2 × 74HC02 NOR Gates',
+    principle: 'First NOR computes (A + B)\u0304; second tied-input NOR inverts the output to recover A + B.',
+    applications: ['Synthesizing OR logic in pure NOR-NOR arrays']
+  },
+  {
+    id: 'AND_USING_NOR', name: 'AND using NOR', group: 'Universal Gate Implementations',
+    inputs: ['A', 'B'], outputs: ['Y'], formula: 'Y = (A\u0304 + B\u0304)\u0304 = A · B',
+    ic: '3 × 74HC02 NOR Gates',
+    principle: 'By De Morgan’s Theorem, inverting A and B with two NOR inverters and feeding them into a third NOR yields (A\u0304 + B\u0304)\u0304 = A · B.',
+    applications: ['Implementing POS AND stage purely with NOR gates']
+  },
   { id: 'HALF_ADDER', name: 'Half Adder', group: 'Arithmetic Circuits', inputs: ['A', 'B'], outputs: ['Sum', 'Carry'], formula: 'Sum = A ⊕ B, Carry = A · B' },
-  { id: 'FULL_ADDER', name: 'Full Adder', group: 'Arithmetic Circuits', inputs: ['A', 'B', 'Cin'], outputs: ['Sum', 'Carry'], formula: 'Sum = A ⊕ B ⊕ Cin, Carry = AB + ACin + BCin' },
-  { id: 'HALF_SUBTRACTOR', name: 'Half Subtractor', group: 'Arithmetic Circuits', inputs: ['A', 'B'], outputs: ['Diff', 'Borrow'], formula: "Diff = A ⊕ B, Borrow = A' · B" },
-  { id: 'FULL_SUBTRACTOR', name: 'Full Subtractor', group: 'Arithmetic Circuits', inputs: ['A', 'B', 'Bin'], outputs: ['Diff', 'Bout'], formula: "Diff = A ⊕ B ⊕ Bin, Bout = A'B + (A ⊕ B)'Bin" },
-  { id: 'MUX_4_1', name: '4:1 Multiplexer', group: 'Combinational MSI', inputs: ['D0', 'D1', 'D2', 'D3', 'S1', 'S0'], outputs: ['Y'], formula: "Y = S1'S0'D0 + S1'S0D1 + S1S0'D2 + S1S0D3" },
+  { id: 'FULL_ADDER', name: 'Full Adder', group: 'Arithmetic Circuits', inputs: ['A', 'B', 'Cin'], outputs: ['Sum', 'Carry'], formula: 'Sum = A ⊕ B ⊕ Cin, Carry = A·B + A·Cin + B·Cin' },
+  { id: 'HALF_SUBTRACTOR', name: 'Half Subtractor', group: 'Arithmetic Circuits', inputs: ['A', 'B'], outputs: ['Diff', 'Borrow'], formula: 'Diff = A ⊕ B, Borrow = A\u0304 · B' },
+  { id: 'FULL_SUBTRACTOR', name: 'Full Subtractor', group: 'Arithmetic Circuits', inputs: ['A', 'B', 'Bin'], outputs: ['Diff', 'Bout'], formula: 'Diff = A ⊕ B ⊕ Bin, Bout = A\u0304·B + (A ⊕ B)\u0304·Bin' },
+  { id: 'MUX_4_1', name: '4:1 Multiplexer', group: 'Combinational MSI', inputs: ['D0', 'D1', 'D2', 'D3', 'S1', 'S0'], outputs: ['Y'], formula: 'Y = S1\u0304·S0\u0304·D0 + S1\u0304·S0·D1 + S1·S0\u0304·D2 + S1·S0·D3' },
   { id: 'DEMUX_1_4', name: '1:4 Demultiplexer', group: 'Combinational MSI', inputs: ['Din', 'S1', 'S0'], outputs: ['Y0', 'Y1', 'Y2', 'Y3'], formula: 'Yi = Din when (S1S0) = i' },
-  { id: 'ENCODER_4_2', name: '4:2 Priority Encoder', group: 'Combinational MSI', inputs: ['I3', 'I2', 'I1', 'I0'], outputs: ['Y1', 'Y0', 'V'], formula: 'Y1 = I3 + I2, Y0 = I3 + I2\'I1' },
+  { id: 'ENCODER_4_2', name: '4:2 Priority Encoder', group: 'Combinational MSI', inputs: ['I3', 'I2', 'I1', 'I0'], outputs: ['Y1', 'Y0', 'V'], formula: 'Y1 = I3 + I2, Y0 = I3 + I2\u0304·I1' },
   { id: 'DECODER_2_4', name: '2:4 Line Decoder', group: 'Combinational MSI', inputs: ['E', 'A1', 'A0'], outputs: ['Y0', 'Y1', 'Y2', 'Y3'], formula: 'Yi = E · m_i(A1, A0)' },
-  { id: 'FLIP_FLOP', name: 'Flip-Flops (SR / JK / D / T)', group: 'Sequential Circuits', inputs: [], outputs: ['Q', "Q'"], formula: 'Edge/Clock-triggered bistable memory' },
+  { id: 'COMPARATOR_1BIT', name: '1-Bit Magnitude Comparator', group: 'Combinational MSI', inputs: ['A', 'B'], outputs: ['GT', 'EQ', 'LT'], formula: 'A>B = A·B\u0304, A=B = (A ⊕ B)\u0304, A<B = A\u0304·B' },
+  { id: 'FLIP_FLOP', name: 'Flip-Flops (SR / JK / D / T)', group: 'Sequential Circuits', inputs: [], outputs: ['Q', 'Q\u0304'], formula: 'Edge/Clock-triggered bistable memory' },
   { id: 'COUNTER_4BIT', name: '4-Bit Counter (Up/Down/MOD-N)', group: 'Sequential Circuits', inputs: [], outputs: ['Q3', 'Q2', 'Q1', 'Q0'], formula: 'Q(n+1) = (Q(n) ± 1) mod N' },
   { id: 'SHIFT_REGISTER_4BIT', name: '4-Bit Shift Register (SISO/SIPO/PISO/PIPO)', group: 'Sequential Circuits', inputs: [], outputs: ['Q3', 'Q2', 'Q1', 'Q0'], formula: 'Serial/Parallel Data Shifting on CLK' }
 ];
@@ -31,6 +116,26 @@ export function evaluateCombinational(circuitId, inputs = {}) {
     case 'NOR': return { outputs: { Y: (A | B) ^ 1 }, internals: { orOut: A | B } };
     case 'XOR': return { outputs: { Y: A ^ B }, internals: {} };
     case 'XNOR': return { outputs: { Y: (A ^ B) ^ 1 }, internals: { xorOut: A ^ B } };
+    case 'NOT_USING_NAND': return { outputs: { Y: (A & A) ^ 1 }, internals: {} };
+    case 'AND_USING_NAND': {
+      const n1 = (A & B) ^ 1;
+      return { outputs: { Y: (n1 & n1) ^ 1 }, internals: { n1 } };
+    }
+    case 'OR_USING_NAND': {
+      const na = (A & A) ^ 1;
+      const nb = (B & B) ^ 1;
+      return { outputs: { Y: (na & nb) ^ 1 }, internals: { na, nb } };
+    }
+    case 'NOT_USING_NOR': return { outputs: { Y: (A | A) ^ 1 }, internals: {} };
+    case 'OR_USING_NOR': {
+      const n1 = (A | B) ^ 1;
+      return { outputs: { Y: (n1 | n1) ^ 1 }, internals: { n1 } };
+    }
+    case 'AND_USING_NOR': {
+      const na = (A | A) ^ 1;
+      const nb = (B | B) ^ 1;
+      return { outputs: { Y: (na | nb) ^ 1 }, internals: { na, nb } };
+    }
     case 'HALF_ADDER': return { outputs: { Sum: A ^ B, Carry: A & B }, internals: {} };
     case 'FULL_ADDER': {
       const p1 = A ^ B;
@@ -92,6 +197,15 @@ export function evaluateCombinational(circuitId, inputs = {}) {
           Y3: e && sel === 3 ? 1 : 0
         },
         internals: { selectedChannel: sel }
+      };
+    }
+    case 'COMPARATOR_1BIT': {
+      const gt = A & (B ^ 1);
+      const eq = (A ^ B) ^ 1;
+      const lt = (A ^ 1) & B;
+      return {
+        outputs: { GT: gt, EQ: eq, LT: lt },
+        internals: { notA: A ^ 1, notB: B ^ 1 }
       };
     }
     default:

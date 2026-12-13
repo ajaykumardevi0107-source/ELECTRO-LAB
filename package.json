@@ -1,7 +1,7 @@
 {
-  "name": "electrolab",
-  "version": "1.0.0",
-  "description": "ElectroLab - Interactive Analog & Digital Electronics Learning, Circuit Simulation and Virtual Laboratory Platform",
+  "name": "elecspark",
+  "version": "2.0.0",
+  "description": "ElecSpark – Interactive Electronics Learning & Simulation Platform",
   "private": true,
   "type": "module",
   "scripts": {

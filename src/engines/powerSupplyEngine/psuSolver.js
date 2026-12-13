@@ -1,5 +1,5 @@
 /**
- * ElectroLab 5 V DC Power Supply Simulator Engine
+ * ElecSpark 5 V DC Power Supply Simulator Engine
  * Exact engineering model matching Part 2 specifications:
  *  - Transformer peak secondary voltage: Vp = Vs_rms * sqrt(2)
  *  - Bridge rectifier instantaneous drop: Vrect(t) = max(|Vp * sin(wt)| - 1.4, 0)

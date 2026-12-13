@@ -18,7 +18,7 @@ try {
     $listener.Start()
 }
 
-Write-Host "ElectroLab Server running at $prefix"
+Write-Host "ElecSpark Server running at $prefix"
 Write-Host "Press Ctrl+C to stop."
 
 $mimeTypes = @{

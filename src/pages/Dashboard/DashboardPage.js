@@ -31,14 +31,18 @@ export function DashboardPage({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
+              <span className="lab-badge" style=${{ background: 'rgba(245,158,11,0.16)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.4)' }}>⚡ ElecSpark Virtual Bench</span>
               <span className="lab-badge badge-l2">${currentLevel}</span>
               <span className="lab-badge badge-l1">Daily Goal: ${userState.todayCompletedCount} / ${userState.dailyGoalTopics} topics</span>
             </div>
             <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight" style=${{ color: 'var(--text-primary)' }}>
-              Welcome back, ${userState.learnerName}
+              ElecSpark – Interactive Electronics Learning & Simulation Platform
             </h2>
+            <p className="text-xs font-mono" style=${{ color: '#fbbf24' }}>
+              "Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering."
+            </p>
             <p className="text-sm" style=${{ color: 'var(--text-secondary)' }}>
-              ElectroLab combines 243 structured Analog & Digital topics with real-time simulation, 5 V Power Supply Design, 16-Chapter Filters & Bode Labs, K-Map minimization, and breadboard translation.
+              Welcome back, ${userState.learnerName}. ElecSpark integrates 243 structured Analog & Digital topics with real-time IEEE logic gate simulation, Universal Gate synthesis, 5 V Power Supply Design, 16-Chapter Filters & Bode Labs, K-Map minimization, and breadboard translation.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">

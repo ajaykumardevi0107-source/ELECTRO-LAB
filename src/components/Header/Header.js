@@ -25,7 +25,7 @@ export function Header({ activePage, activeTopic, userState, onToggleTheme, onOp
             <span className="lab-badge badge-l${currentLevelNum} hidden sm:inline-flex">${currentLevelLabel}</span>
           </div>
           <div className="text-xs font-mono" style=${{ color: 'var(--text-muted)' }}>
-            ElectroLab • Learn. Design. Simulate. Experiment.
+            ElecSpark – Interactive Electronics Learning & Simulation Platform • <span style=${{ color: 'var(--accent-spark-bright, #fbbf24)' }}>Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering.</span>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { html } from '../../utilities/reactHtml.js';
 import { AnalogSchematic } from '../CircuitCanvas/AnalogSchematic.js';
 import { DigitalSchematic } from '../CircuitCanvas/DigitalSchematic.js';
-import { evaluateCombinational } from '../../engines/digitalEngine/digitalSimulator.js';
+import { DIGITAL_CIRCUIT_DEFS, evaluateCombinational, generateTruthTable } from '../../engines/digitalEngine/digitalSimulator.js';
 import { ANALOG_CIRCUIT_DEFS, simulateAnalogCircuit } from '../../engines/analogEngine/analogSimulator.js';
 
 export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, onLaunchSimulator, onNavigate }) {
@@ -10,12 +10,24 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
   const [selectedPart, setSelectedPart] = useState(null);
   const [mcqChoice, setMcqChoice] = useState({});
   const [showSignalPath, setShowSignalPath] = useState(true);
+  const [activeDigId, setActiveDigId] = useState(topic?.simId || 'AND');
+  const [digInputs, setDigInputs] = useState({ A: 1, B: 0 });
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     setSelectedPart(null);
     const defaultTier = topic?.level === 3 ? 'advanced' : topic?.level === 2 ? 'intermediate' : 'beginner';
     setTier(defaultTier);
+    const nextSimId = topic?.simId === 'KMAP' ? 'XOR' : (topic?.simId || 'AND');
+    setActiveDigId(nextSimId);
+    const def = DIGITAL_CIRCUIT_DEFS.find((d) => d.id === nextSimId);
+    if (def && def.inputs.length > 0) {
+      const init = {};
+      def.inputs.forEach((k, i) => { init[k] = i === 0 ? 1 : 0; });
+      setDigInputs(init);
+    } else {
+      setDigInputs({ A: 1, B: 0 });
+    }
   }, [topic?.id]);
 
   if (!topic) return null;
@@ -25,14 +37,14 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
 
   // Preview simulation data for live diagram inside lesson (using aligned defaults)
   const analogPreview = isAnalog ? simulateAnalogCircuit(topic.simId, topicParams, 0) : null;
-  const digitalInputs = topic.simId === 'FULL_ADDER'
-    ? { A: 1, B: 0, Cin: 1 }
-    : topic.simId === 'NOT'
-      ? { A: 1 }
-      : { A: 1, B: 1 };
+  const effectiveDigId = !isAnalog ? activeDigId : 'AND';
+  const activeDigDef = DIGITAL_CIRCUIT_DEFS.find((d) => d.id === effectiveDigId);
   const digitalPreview = !isAnalog && topic.simId !== 'KMAP'
-    ? evaluateCombinational(topic.simId, digitalInputs)
+    ? evaluateCombinational(effectiveDigId, digInputs)
     : { outputs: { Y: 1 }, internals: {} };
+  const digTruthTable = !isAnalog && topic.simId !== 'KMAP' ? generateTruthTable(effectiveDigId) : { headers: [], rows: [] };
+  const isUniversalTopic = !isAnalog && (topic.title === 'Universal Gates' || topic.title === "De Morgan's Theorems");
+  const universalVariants = ['NOT_USING_NAND', 'AND_USING_NAND', 'OR_USING_NAND', 'NOT_USING_NOR', 'OR_USING_NOR', 'AND_USING_NOR'];
 
   const signalPathSteps = isAnalog
     ? [
@@ -120,16 +132,97 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
                 running=${true}
                 onSelectComponent=${setSelectedPart}
               />`
-            : html`<div className="lab-panel p-3">
-                <div className="text-xs font-mono mb-2" style=${{ color: 'var(--text-secondary)' }}>
-                  Interactive Digital Schematic (${topic.simId})
+            : html`<div className="lab-panel p-3 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-mono" style=${{ color: 'var(--text-secondary)' }}>
+                    Interactive Digital Schematic (${activeDigDef?.name || effectiveDigId})
+                  </div>
+                  ${activeDigDef?.formula && html`
+                    <span className="text-xs font-mono font-bold" style=${{ color: 'var(--accent-cyan-bright)' }}>${activeDigDef.formula}</span>
+                  `}
                 </div>
+                ${isUniversalTopic && html`
+                  <div className="flex flex-wrap gap-1.5">
+                    ${universalVariants.map((uid) => {
+                      const udef = DIGITAL_CIRCUIT_DEFS.find((d) => d.id === uid);
+                      return html`
+                        <button
+                          key=${uid}
+                          onClick=${() => {
+                            setActiveDigId(uid);
+                            const init = {};
+                            (udef?.inputs || []).forEach((k, i) => { init[k] = i === 0 ? 1 : 0; });
+                            setDigInputs(init);
+                          }}
+                          className="px-2.5 py-1 rounded text-[11px] font-mono"
+                          style=${activeDigId === uid
+                            ? { background: 'rgba(245,158,11,0.2)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.5)' }
+                            : { background: 'var(--bg-input)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}
+                        >
+                          ${udef?.name || uid}
+                        </button>
+                      `;
+                    })}
+                  </div>
+                `}
                 <${DigitalSchematic}
-                  circuitId=${topic.simId === 'KMAP' ? 'XOR' : topic.simId}
-                  inputs=${digitalInputs}
+                  circuitId=${effectiveDigId}
+                  inputs=${digInputs}
                   outputs=${digitalPreview.outputs}
                   internals=${digitalPreview.internals}
+                  onToggleInput=${(name) => setDigInputs((prev) => ({ ...prev, [name]: prev[name] ? 0 : 1 }))}
                 />
+                ${activeDigDef && activeDigDef.inputs.length > 0 && html`
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap gap-1.5">
+                      ${activeDigDef.inputs.map((inp) => {
+                        const val = digInputs[inp] ? 1 : 0;
+                        return html`
+                          <button
+                            key=${inp}
+                            onClick=${() => setDigInputs((prev) => ({ ...prev, [inp]: val ^ 1 }))}
+                            className="lab-btn px-2.5 py-1 text-xs font-mono"
+                            style=${val
+                              ? { background: 'rgba(6,182,212,0.2)', borderColor: '#22d3ee', color: '#22d3ee' }
+                              : { background: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                          >
+                            ${inp} = ${val}
+                          </button>
+                        `;
+                      })}
+                    </div>
+                    <div className="text-xs font-mono text-emerald-400">
+                      ${Object.entries(digitalPreview.outputs).map(([k, v]) => `${k}=${v}`).join(' • ')}
+                    </div>
+                  </div>
+                `}
+                ${digTruthTable.rows.length > 0 && digTruthTable.rows.length <= 8 && html`
+                  <div className="overflow-x-auto pt-1">
+                    <table className="w-full text-xs font-mono border-collapse">
+                      <thead>
+                        <tr style=${{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-muted)' }}>
+                          ${digTruthTable.headers.map((h) => html`<th key=${h} className="py-1 px-2 text-center">${h}</th>`)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${digTruthTable.rows.map((r, idx) => {
+                          const isCurrent = Object.entries(r.inputs).every(([k, v]) => (digInputs[k] ? 1 : 0) === v);
+                          return html`
+                            <tr
+                              key=${idx}
+                              style=${isCurrent
+                                ? { background: 'rgba(6,182,212,0.18)', color: '#22d3ee', fontWeight: 'bold' }
+                                : { borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}
+                            >
+                              ${Object.values(r.inputs).map((v, i) => html`<td key=${'i' + i} className="py-1 px-2 text-center">${v}</td>`)}
+                              ${Object.values(r.outputs).map((v, i) => html`<td key=${'o' + i} className="py-1 px-2 text-center text-emerald-400">${v}</td>`)}
+                            </tr>
+                          `;
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
               </div>`}
         </div>
 
