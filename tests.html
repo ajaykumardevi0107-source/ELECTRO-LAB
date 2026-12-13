@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ElectroLab Verification Suite</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+        "htm": "https://esm.sh/htm@3.1.1"
+      }
+    }
+  </script>
+</head>
+<body style="background:#060a13;color:#e2e8f0;font-family:monospace;padding:24px;">
+  <h1>ElectroLab Engine &amp; Curriculum Verification</h1>
+  <pre id="summary">Running tests...</pre>
+  <ul id="details"></ul>
+  <div id="svg-probe" style="position:absolute;left:-9999px;width:540px;height:240px;"></div>
+  <script type="module">
+    import { createElement } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { runAllTests } from './src/tests/engineTests.js';
+    import { ANALOG_CIRCUIT_DEFS, simulateAnalogCircuit } from './src/engines/analogEngine/analogSimulator.js';
+    import { DIGITAL_CIRCUIT_DEFS, evaluateCombinational } from './src/engines/digitalEngine/digitalSimulator.js';
+    import { AnalogSchematic } from './src/components/CircuitCanvas/AnalogSchematic.js';
+    import { DigitalSchematic } from './src/components/CircuitCanvas/DigitalSchematic.js';
+    import { PowerSupplySimulator } from './src/components/PowerSupply/PowerSupplySimulator.js';
+    import { FilterLearningModule } from './src/pages/Filters/FilterLearningModule.js';
+    import { GoogleDocsLibraryPage } from './src/pages/StudyMaterials/GoogleDocsLibraryPage.js';
+
+    const report = runAllTests();
+    const probe = document.getElementById('svg-probe');
+    const root = createRoot(probe);
+    const tick = () => new Promise((r) => setTimeout(r, 4));
+
+    const checkSvgRender = async (name, elem) => {
+      try {
+        root.render(elem);
+        await tick();
+        const svg = probe.querySelector('svg');
+        const markup = svg ? svg.innerHTML : '';
+        const bad = !svg || markup.length < 40 || /\bNaN\b|undefined/.test(markup);
+        report.results.push({ name, pass: !bad, detail: bad ? `len=${markup.length}` : 'SVG clean' });
+        if (!bad) report.passed += 1;
+        report.total += 1;
+      } catch (err) {
+        report.results.push({ name, pass: false, detail: err?.message || String(err) });
+        report.total += 1;
+      }
+    };
+
+    const extraVariants = [
+      ['op_amp (non_inverting)', 'op_amp', { topology: 'non_inverting' }],
+      ['op_amp (summing)', 'op_amp', { topology: 'summing' }],
+      ['op_amp (differential)', 'op_amp', { topology: 'differential' }],
+      ['op_amp (integrator)', 'op_amp', { topology: 'integrator' }],
+      ['op_amp (differentiator)', 'op_amp', { topology: 'differentiator' }],
+      ['op_amp (follower)', 'op_amp', { topology: 'follower' }],
+      ['op_amp (comparator)', 'op_amp', { topology: 'comparator' }],
+      ['rlc_filter (bandstop)', 'rlc_filter', { filterType: 'bandstop' }],
+      ['rlc_filter (lowpass_2nd)', 'rlc_filter', { filterType: 'lowpass_2nd' }],
+      ['cockcroft_walton (stages=4)', 'cockcroft_walton', { stages: 4 }],
+      ['voltage_regulator (lm317)', 'voltage_regulator_7805', { icType: 'lm317' }],
+      ['rc_charging (discharge)', 'rc_charging', { mode: 'discharge' }],
+      ['zener_diode (ac)', 'zener_diode', { sourceMode: 'ac' }]
+    ];
+
+    for (const [cid, def] of Object.entries(ANALOG_CIRCUIT_DEFS)) {
+      const sim = simulateAnalogCircuit(cid, def.defaults, 0);
+      await checkSvgRender(`UI SVG Render: ${cid}`, createElement(AnalogSchematic, { circuitId: cid, params: def.defaults, simResult: sim, running: true }));
+    }
+    for (const [label, cid, ov] of extraVariants) {
+      const p = { ...ANALOG_CIRCUIT_DEFS[cid].defaults, ...ov };
+      const sim = simulateAnalogCircuit(cid, p, 0);
+      await checkSvgRender(`UI SVG Variant: ${label}`, createElement(AnalogSchematic, { circuitId: cid, params: p, simResult: sim, running: true }));
+    }
+    for (const d of DIGITAL_CIRCUIT_DEFS) {
+      const ev = evaluateCombinational(d.id, {});
+      await checkSvgRender(`UI Digital SVG: ${d.id}`, createElement(DigitalSchematic, { circuitId: d.id, inputs: {}, outputs: ev.outputs, internals: ev.internals }));
+    }
+    const checkPageMount = async (name, elem) => {
+      try {
+        root.render(elem);
+        await tick();
+        const txt = probe.textContent || '';
+        const bad = txt.length < 50 || /\bNaN\b/.test(txt);
+        report.results.push({ name, pass: !bad, detail: bad ? `len=${txt.length}` : 'Mounted OK' });
+        if (!bad) report.passed += 1;
+        report.total += 1;
+      } catch (err) {
+        report.results.push({ name, pass: false, detail: err?.message || String(err) });
+        report.total += 1;
+      }
+    };
+    await checkPageMount('UI Page Mount: PowerSupplySimulator', createElement(PowerSupplySimulator, {}));
+    await checkPageMount('UI Page Mount: FilterLearningModule', createElement(FilterLearningModule, {}));
+    await checkPageMount('UI Page Mount: GoogleDocsLibraryPage', createElement(GoogleDocsLibraryPage, {}));
+
+    document.getElementById('summary').textContent = `TEST_SUMMARY: ${report.passed}/${report.total} PASSED`;
+    const ul = document.getElementById('details');
+    report.results.forEach((r) => {
+      const li = document.createElement('li');
+      li.textContent = `[${r.pass ? 'PASS' : 'FAIL'}] ${r.name}${r.detail ? ' (' + r.detail + ')' : ''}`;
+      li.style.color = r.pass ? '#34d399' : '#fb7185';
+      ul.appendChild(li);
+    });
+  </script>
+</body>
+</html>

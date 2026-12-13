@@ -1,0 +1,68 @@
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes flowDashReverse {
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes pulseNode {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-current-flow {
+  stroke-dasharray: 6 6;
+  animation: flowDash 0.85s linear infinite;
+}
+
+.animate-current-flow-slow {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.8s linear infinite;
+}
+
+.animate-current-flow-fast {
+  stroke-dasharray: 6 6;
+  animation: flowDash 0.42s linear infinite;
+}
+
+.animate-node-pulse {
+  animation: pulseNode 2.2s ease-in-out infinite;
+}
+
+.page-enter {
+  animation: pageFadeIn 0.22s ease-out forwards;
+}
+
+.led-glow-red {
+  filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.9));
+}
+
+.led-glow-green {
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.9));
+}
+
+.led-glow-cyan {
+  filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.9));
+}

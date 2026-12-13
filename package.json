@@ -1,0 +1,19 @@
+{
+  "name": "electrolab",
+  "version": "1.0.0",
+  "description": "ElectroLab - Interactive Analog & Digital Electronics Learning, Circuit Simulation and Virtual Laboratory Platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File ./server.ps1",
+    "test": "echo \"Open tests.html via local server or run headless test verification\""
+  },
+  "dependencies": {
+    "htm": "^3.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}
