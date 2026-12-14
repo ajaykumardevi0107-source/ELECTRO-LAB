@@ -4,6 +4,7 @@ import { AnalogSchematic } from '../CircuitCanvas/AnalogSchematic.js';
 import { DigitalSchematic } from '../CircuitCanvas/DigitalSchematic.js';
 import { DIGITAL_CIRCUIT_DEFS, evaluateCombinational, generateTruthTable } from '../../engines/digitalEngine/digitalSimulator.js';
 import { ANALOG_CIRCUIT_DEFS, simulateAnalogCircuit } from '../../engines/analogEngine/analogSimulator.js';
+import { WheatstoneBridgeLab } from '../WheatstoneBridge/WheatstoneBridgeLab.js';
 
 export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, onLaunchSimulator, onNavigate }) {
   const [tier, setTier] = useState('beginner');
@@ -122,6 +123,8 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
       </div>
 
       <!-- Interactive Circuit + Explain This Circuit -->
+      ${topic.simId === 'wheatstone_bridge' && html`<${WheatstoneBridgeLab} />`}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 space-y-3">
           ${isAnalog

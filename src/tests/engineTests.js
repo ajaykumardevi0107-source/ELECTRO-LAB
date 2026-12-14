@@ -1,8 +1,10 @@
 import { simulateAnalogCircuit, ANALOG_CIRCUIT_DEFS } from '../engines/analogEngine/analogSimulator.js';
-import { solveLinearMNA, solveShockleySeriesCircuit, solveParallelLedShockley } from '../engines/circuitEngine/circuitSolver.js';
+import { solveLinearMNA, solveShockleySeriesCircuit, solveParallelLedShockley, solveConnectedLedCircuit, solveWheatstoneBridge } from '../engines/circuitEngine/circuitSolver.js';
+import { solveWorkspaceCircuit } from '../engines/circuitEngine/workspaceSolver.js';
 import { sampleWaveform, computeWaveformStats } from '../engines/waveformEngine/waveformGenerator.js';
-import { evaluateCombinational, generateTruthTable, stepFlipFlop, stepCounter, stepShiftRegister } from '../engines/digitalEngine/digitalSimulator.js';
-import { solveKMap } from '../engines/digitalEngine/kmapSolver.js';
+import { evaluateCombinational, generateTruthTable, stepFlipFlop, stepCounter, stepShiftRegister, PRACTICAL_DIGITAL_LIBRARY } from '../engines/digitalEngine/digitalSimulator.js';
+import { solveKMap, buildLogicCircuitFromKMap, evaluateLogicNetlist } from '../engines/digitalEngine/kmapSolver.js';
+import { verifyNumericFormulaAnswer } from '../utilities/practicalProgress.js';
 import { ANALOG_CALCULATORS, DIGITAL_CALCULATORS } from '../engines/calculationEngine/calculators.js';
 import { ANALOG_MODULES, buildAnalogTopicCatalog } from '../data/analogTopics/analogCurriculum.js';
 import { buildDigitalTopicCatalog } from '../data/digitalTopics/digitalCurriculum.js';
@@ -276,7 +278,7 @@ export function runAllTests() {
   // Pinout Database & Curriculum Completeness + A1-A10 Consistency Audit
   const analogCatalog = buildAnalogTopicCatalog();
   const digitalCatalog = buildDigitalTopicCatalog();
-  const seqOk = analogCatalog.length === 159 && analogCatalog.every((t, i) => t.num === i + 1) && new Set(analogCatalog.map((t) => t.id)).size === 159;
+  const seqOk = analogCatalog.length === 160 && analogCatalog.every((t, i) => t.num === i + 1) && new Set(analogCatalog.map((t) => t.id)).size === 160;
   const a1bModOk = ANALOG_MODULES.find((m) => m.id === 'A1B')?.title.startsWith('Module A1B:');
   const a5bModOk = ANALOG_MODULES.find((m) => m.id === 'A5B')?.level === 2;
   const a7bModOk = ANALOG_MODULES.find((m) => m.id === 'A7B')?.level === 2 && ANALOG_MODULES.find((m) => m.id === 'A7B')?.topics.length === 16;
@@ -286,11 +288,12 @@ export function runAllTests() {
   const tPosSer = analogCatalog.find((t) => t.title === 'Positive Series Clipper');
   const tDualClip = analogCatalog.find((t) => t.title === 'Dual Positive and Negative Clipper');
   const tLpf = analogCatalog.find((t) => t.title === 'Low-Pass Filter');
+  const tWb = analogCatalog.find((t) => t.simId === 'wheatstone_bridge' && t.moduleId === 'A2' && t.level === 1);
   const vivaPosOk = !tPosSer.levels.beginner.vivaQuestions[1].a.includes('Vin > Vf') && tPosSer.levels.beginner.vivaQuestions[1].a.includes('Vin < -Vf');
   const vivaDualOk = !tDualClip.levels.beginner.vivaQuestions[1].a.includes('Vout = Vin (Vin ≤ Vf)');
   const numAlignOk = tOhms.levels.beginner.solvedProblem.includes('Vs = 9 V') && tLed.levels.beginner.solvedProblem.includes('750Ω') && tLpf.levels.beginner.solvedProblem.includes('R=1kΩ');
   assert('Verified Pinout Database covers Diodes(4), Transistors(6), ICs(11)', VERIFIED_PINOUTS.diodes.length === 4 && VERIFIED_PINOUTS.transistors.length === 6 && VERIFIED_PINOUTS.ics.length === 11);
-  assert('Analog (1..159 unique) & Level 2 A5B (6) + A7B (16) + Digital (84) Complete', seqOk && a1bModOk && a5bModOk && a7bModOk && digitalCatalog.length === 84, `A=${analogCatalog.length}, seq=${seqOk}`);
+  assert('Analog (1..160 unique incl. Level 1 A2 Wheatstone Bridge) & Level 2 A5B/A7B + Digital (84) Complete', seqOk && a1bModOk && a5bModOk && a7bModOk && Boolean(tWb) && digitalCatalog.length === 84, `A=${analogCatalog.length}, seq=${seqOk}, wb=${Boolean(tWb)}`);
   assert('A1-A10 Topic Content Aligned (#23 ac_vs_dc, #5/#30/#107 values, Clipper Viva Q2)', tAcDc.simId === 'ac_vs_dc' && vivaPosOk && vivaDualOk && numAlignOk, `${tAcDc.simId} | pos=${vivaPosOk} | dual=${vivaDualOk} | num=${numAlignOk}`);
   assert('32 Calculators, 16 Components, 14 Hardware Labs, 18+ Questions', ANALOG_CALCULATORS.length === 22 && DIGITAL_CALCULATORS.length === 10 && ELECTRONIC_COMPONENTS.length === 16 && HARDWARE_LABS.length === 14 && QUESTION_BANK.length >= 18);
 
@@ -320,6 +323,59 @@ export function runAllTests() {
   const bsfDc = evaluateTransferPoint('rlc_bsf', 1, 100, 0.025, 1e-6);
   assert('RLC Band-Stop Notch rejects f0 (|H|<0.01) while passing DC/low f (|H|>0.999)', bsfNotch.mag < 0.01 && bsfDc.mag > 0.999);
   assert('16 Filter Chapters each contain 5 MCQs, 2 Numericals & 1 Experiment', FILTER_CHAPTERS.length === 16 && FILTER_CHAPTERS.every((c) => c.mcqs.length === 5 && c.numericals.length === 2 && Boolean(c.experiment?.aim)));
+
+  // === MODULE 1: LED CONNECTIVITY, POWER, SWITCH, POLARITY & SHORT-CIRCUIT VALIDATION ===
+  const ledOn = solveConnectedLedCircuit({ vSource: 9, powerOn: true, switchClosed: true, wireConnected: true, rSeries: 750, ledVf: 2.0, ledPolarity: 'forward' });
+  const ledPwrOff = solveConnectedLedCircuit({ vSource: 9, powerOn: false, switchClosed: true, wireConnected: true, rSeries: 750, ledVf: 2.0 });
+  const ledSwOpen = solveConnectedLedCircuit({ vSource: 9, powerOn: true, switchClosed: false, wireConnected: true, rSeries: 750, ledVf: 2.0 });
+  const ledWireBroken = solveConnectedLedCircuit({ vSource: 9, powerOn: true, switchClosed: true, wireConnected: false, rSeries: 750, ledVf: 2.0 });
+  const ledRev = solveConnectedLedCircuit({ vSource: 9, powerOn: true, switchClosed: true, wireConnected: true, rSeries: 750, ledVf: 2.0, ledPolarity: 'reverse' });
+  const ledShortR = solveConnectedLedCircuit({ vSource: 9, powerOn: true, switchClosed: true, wireConnected: true, rSeries: 0, ledVf: 2.0 });
+  const ledShortSup = solveConnectedLedCircuit({ vSource: 9, powerOn: true, switchClosed: true, wireConnected: true, rSeries: 750, ledVf: 2.0, faultMode: 'short_supply' });
+  assert('Module 1 LED Connectivity: ON when closed, 0mA/OFF when Power OFF or Switch OPEN', ledOn.ledOn && approx(ledOn.iLed * 1000, 9.33, 0.05) && !ledPwrOff.ledOn && ledPwrOff.iLed === 0 && !ledSwOpen.ledOn && ledSwOpen.iLed === 0);
+  assert('Module 1 LED Faults: Broken wire, Reverse polarity, 0Ω resistor & Short supply detected', !ledWireBroken.ok && !ledWireBroken.ledOn && !ledRev.ledOn && ledRev.connectionStatus === 'REVERSE_POLARITY' && !ledShortR.ok && !ledShortSup.ok);
+
+  // === MODULE 2: WHEATSTONE BRIDGE VALIDATION ===
+  const wbBal = solveWheatstoneBridge({ vSource: 10, powerOn: true, r1: 1000, r2: 2000, r3: 1500, r4: 3000, rg: 100 });
+  const wbUnbal = solveWheatstoneBridge({ vSource: 10, powerOn: true, r1: 1000, r2: 1000, r3: 1000, r4: 1500, rg: 100 });
+  const wbOff = solveWheatstoneBridge({ vSource: 10, powerOn: false, r1: 1000, r2: 1000, r3: 1000, r4: 1500, rg: 100 });
+  assert('Module 2 Wheatstone Bridge: Balanced (Vout=0, Ig=0) & Unbalanced (Vout=+1.0V, Right)', wbBal.balanced && wbBal.vOut === 0 && wbBal.iGalv === 0 && !wbUnbal.balanced && approx(wbUnbal.vOut, 1.0, 0.001) && wbUnbal.iGalv > 0 && wbOff.vOut === 0 && wbOff.iGalv === 0);
+
+  // === MODULE 3/4: VIRTUAL ELECTRONICS LAB BREADBOARD SOLVER ===
+  const wsBaseComps = [
+    { id: 'sup1', type: 'dc_supply', props: { voltage: 9, powerOn: true } },
+    { id: 'sw1', type: 'switch', props: { closed: true } },
+    { id: 'r1', type: 'resistor', props: { resistance: 470 } },
+    { id: 'led1', type: 'led', props: { vf: 2.0 }, pinHoles: { anode: 'bb:b:10', cathode: 'bb:b:11' } }
+  ];
+  const wsBaseWires = [
+    { id: 'w1', from: 'sup1:pos', to: 'sw1:p1' },
+    { id: 'w2', from: 'sw1:p2', to: 'r1:p1' },
+    { id: 'w3', from: 'r1:p2', to: 'bb:e:10' },
+    { id: 'w4', from: 'bb:e:11', to: 'bb:top_neg:11' },
+    { id: 'w5', from: 'bb:top_neg:1', to: 'sup1:neg' }
+  ];
+  const wsOn = solveWorkspaceCircuit({ components: wsBaseComps, wires: wsBaseWires, simRunning: true });
+  const wsSwOpen = solveWorkspaceCircuit({ components: wsBaseComps.map((c) => (c.id === 'sw1' ? { ...c, props: { closed: false } } : c)), wires: wsBaseWires, simRunning: true });
+  const wsStopped = solveWorkspaceCircuit({ components: wsBaseComps, wires: wsBaseWires, simRunning: false });
+  const wsShort = solveWorkspaceCircuit({ components: [{ id: 'sup1', type: 'dc_supply', props: { voltage: 9, powerOn: true } }], wires: [{ id: 'ws', from: 'sup1:pos', to: 'sup1:neg' }], simRunning: true });
+  assert('Module 3/4 Workspace Solver: Breadboard LED ON (~14.6mA), Switch OPEN=0mA, Stopped=inactive, Short detected', wsOn.ok && wsOn.summary.ledOnCount === 1 && approx(wsOn.summary.totalCurrent * 1000, 14.6, 0.8) && wsSwOpen.summary.ledOnCount === 0 && !wsStopped.active && wsStopped.summary.ledOnCount === 0 && !wsShort.ok && wsShort.summary.shortCircuit);
+
+  // === MODULE 5: K-MAP TO DIGITAL CIRCUIT & 15 STANDARD CIRCUITS ===
+  const kCells4 = [1, 1, 1, 0, 0, 1, 0, 'X', 1, 1, 1, 0, 0, 0, 0, 'X'];
+  const kNetOk = ['SOP', 'POS', 'NAND', 'NOR'].every((rm) => {
+    const net = buildLogicCircuitFromKMap(4, kCells4, rm);
+    return net.truthTable.every((row) => {
+      if (row.expected === 'X') return true;
+      const inp = { A: row.bits[0], B: row.bits[1], C: row.bits[2], D: row.bits[3] };
+      return evaluateLogicNetlist(net, inp).output === row.expected;
+    });
+  });
+  const mux21Ok = evaluateCombinational('MUX_2_1', { D0: 1, D1: 0, S: 0 }).outputs.Y === 1 && evaluateCombinational('MUX_2_1', { D0: 1, D1: 0, S: 1 }).outputs.Y === 0;
+  const dec38Ok = evaluateCombinational('DECODER_3_8', { E: 1, A2: 1, A1: 0, A0: 1 }).outputs.Y5 === 1 && evaluateCombinational('DECODER_3_8', { E: 1, A2: 1, A1: 0, A0: 1 }).outputs.Y4 === 0;
+  const cmp4Ok = evaluateCombinational('COMPARATOR_4BIT', { A3: 1, A2: 0, A1: 1, A0: 0, B3: 1, B2: 0, B1: 1, B0: 0 }).outputs.EQ === 1;
+  assert('Module 5 K-Map Netlist (SOP/POS/NAND/NOR) & 15 Digital Practical Circuits Verified', kNetOk && PRACTICAL_DIGITAL_LIBRARY.length === 15 && mux21Ok && dec38Ok && cmp4Ok);
+  assert('Module 7 Formula Answer Verifier checks tolerance accurately', verifyNumericFormulaAnswer('3000', 3000, 2).pass && !verifyNumericFormulaAnswer('2500', 3000, 2).pass);
 
   const passed = results.filter((r) => r.pass).length;
   return { passed, total: results.length, results };

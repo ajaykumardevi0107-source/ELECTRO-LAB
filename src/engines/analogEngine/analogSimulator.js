@@ -6,7 +6,9 @@ import {
   solveShockleySeriesCircuit,
   solveParallelLedShockley,
   solveLinearMNA,
-  nearestStandardResistor
+  nearestStandardResistor,
+  solveConnectedLedCircuit,
+  solveWheatstoneBridge
 } from '../circuitEngine/circuitSolver.js';
 import { sampleWaveform, computeWaveformStats } from '../waveformEngine/waveformGenerator.js';
 import { formatSI } from '../../utilities/engineering.js';
@@ -39,7 +41,7 @@ export const ANALOG_CIRCUIT_DEFS = {
   // === MODULE A2: SERIES & PARALLEL RESISTOR LAB + FUNDAMENTALS ===
   ohms_law: {
     id: 'ohms_law', name: "Exp 1: Single Resistor (Ohm's Law)", category: 'fundamentals',
-    defaults: { vSource: 9, r1: 1000 },
+    defaults: { vSource: 9, r1: 1000, powerOn: true, switchClosed: true, wireConnected: true },
     controls: [
       { key: 'vSource', label: 'DC Supply Voltage (Vs)', min: 1, max: 24, step: 0.5, unit: 'V' },
       { key: 'r1', label: 'Resistance (R1)', min: 100, max: 10000, step: 100, unit: 'Ω' }
@@ -47,7 +49,7 @@ export const ANALOG_CIRCUIT_DEFS = {
   },
   series_resistors: {
     id: 'series_resistors', name: 'Exp 2: Series Resistors Lab (MNA)', category: 'fundamentals',
-    defaults: { vSource: 9, r1: 1000, r2: 2200, r3: 3300 },
+    defaults: { vSource: 9, r1: 1000, r2: 2200, r3: 3300, powerOn: true, switchClosed: true, wireConnected: true },
     controls: [
       { key: 'vSource', label: 'DC Supply (Vs)', min: 1, max: 24, step: 0.5, unit: 'V' },
       { key: 'r1', label: 'R1', min: 100, max: 10000, step: 100, unit: 'Ω' },
@@ -57,7 +59,7 @@ export const ANALOG_CIRCUIT_DEFS = {
   },
   parallel_resistors: {
     id: 'parallel_resistors', name: 'Exp 3: Parallel Resistors Lab (MNA)', category: 'fundamentals',
-    defaults: { vSource: 9, r1: 1000, r2: 2200, r3: 3300 },
+    defaults: { vSource: 9, r1: 1000, r2: 2200, r3: 3300, powerOn: true, switchClosed: true, wireConnected: true },
     controls: [
       { key: 'vSource', label: 'DC Supply (Vs)', min: 1, max: 24, step: 0.5, unit: 'V' },
       { key: 'r1', label: 'Branch R1', min: 100, max: 10000, step: 100, unit: 'Ω' },
@@ -67,7 +69,7 @@ export const ANALOG_CIRCUIT_DEFS = {
   },
   series_parallel_resistors: {
     id: 'series_parallel_resistors', name: 'Exp 4: Series-Parallel Network (MNA)', category: 'fundamentals',
-    defaults: { vSource: 9, r1: 1000, r2: 2200, r3: 3300 },
+    defaults: { vSource: 9, r1: 1000, r2: 2200, r3: 3300, powerOn: true, switchClosed: true, wireConnected: true },
     controls: [
       { key: 'vSource', label: 'DC Supply (Vs)', min: 1, max: 24, step: 0.5, unit: 'V' },
       { key: 'r1', label: 'Series R1', min: 100, max: 10000, step: 100, unit: 'Ω' },
@@ -77,11 +79,23 @@ export const ANALOG_CIRCUIT_DEFS = {
   },
   voltage_divider: {
     id: 'voltage_divider', name: 'Resistive Voltage Divider (MNA)', category: 'fundamentals',
-    defaults: { vSource: 12, r1: 1000, r2: 2000 },
+    defaults: { vSource: 12, r1: 1000, r2: 2000, powerOn: true, switchClosed: true, wireConnected: true },
     controls: [
       { key: 'vSource', label: 'Vin', min: 1, max: 24, step: 0.5, unit: 'V' },
       { key: 'r1', label: 'Top Resistor (R1)', min: 100, max: 20000, step: 100, unit: 'Ω' },
       { key: 'r2', label: 'Bottom Resistor (R2)', min: 100, max: 20000, step: 100, unit: 'Ω' }
+    ]
+  },
+  wheatstone_bridge: {
+    id: 'wheatstone_bridge', name: 'Exp 5: Wheatstone Bridge (Null Balance Lab)', category: 'fundamentals',
+    defaults: { vSource: 10, r1: 1000, r2: 1000, r3: 1000, r4: 1000, rg: 100, powerOn: true },
+    controls: [
+      { key: 'vSource', label: 'DC Supply Voltage (Vs)', min: 1, max: 24, step: 0.5, unit: 'V' },
+      { key: 'r1', label: 'Upper-Left Resistor (R1)', min: 100, max: 10000, step: 50, unit: 'Ω' },
+      { key: 'r2', label: 'Lower-Left Resistor (R2)', min: 100, max: 10000, step: 50, unit: 'Ω' },
+      { key: 'r3', label: 'Upper-Right Resistor (R3)', min: 100, max: 10000, step: 50, unit: 'Ω' },
+      { key: 'r4', label: 'Lower-Right Resistor (R4)', min: 100, max: 10000, step: 50, unit: 'Ω' },
+      { key: 'rg', label: 'Galvanometer Coil (Rg)', min: 20, max: 500, step: 20, unit: 'Ω' }
     ]
   },
   current_divider: {
@@ -120,7 +134,7 @@ export const ANALOG_CIRCUIT_DEFS = {
   // === MODULES A3–A5: LED CIRCUIT LABS ===
   led_circuit: {
     id: 'led_circuit', name: 'Module A3: Series LED Circuit Lab', category: 'led_labs',
-    defaults: { vSource: 9, r1: 750, ledVf: 2.0, targetMa: 10, ledColor: 'Red' },
+    defaults: { vSource: 9, r1: 750, ledVf: 2.0, targetMa: 10, ledColor: 'Red', powerOn: true, switchClosed: true, wireConnected: true, ledPolarity: 'forward', faultMode: 'normal' },
     controls: [
       { key: 'vSource', label: 'DC Supply (Vs)', min: 1.5, max: 15, step: 0.5, unit: 'V' },
       { key: 'ledColor', label: 'LED Color Preset', type: 'select', options: [
@@ -131,12 +145,22 @@ export const ANALOG_CIRCUIT_DEFS = {
       ] },
       { key: 'ledVf', label: 'LED Forward Voltage (Vf)', min: 1.5, max: 3.6, step: 0.1, unit: 'V' },
       { key: 'targetMa', label: 'Design Target Current (I_target)', min: 2, max: 25, step: 1, unit: 'mA' },
-      { key: 'r1', label: 'Series Resistor (R)', min: 47, max: 2200, step: 10, unit: 'Ω' }
+      { key: 'r1', label: 'Series Resistor (R)', min: 0, max: 2200, step: 10, unit: 'Ω' },
+      { key: 'ledPolarity', label: 'LED Polarity', type: 'select', options: [
+        { value: 'forward', label: 'Forward Bias (Anode + → Cathode −)' },
+        { value: 'reverse', label: 'Reverse Polarity (Cathode → +, Anode → −)' }
+      ] },
+      { key: 'faultMode', label: 'Connection / Fault Condition', type: 'select', options: [
+        { value: 'normal', label: 'Normal Wiring' },
+        { value: 'open_wire', label: 'Disconnected Wire (Open Return)' },
+        { value: 'short_resistor', label: 'Short Resistor (Bypass R = 0 Ω)' },
+        { value: 'short_supply', label: 'Short Circuit Across Supply (+ to −)' }
+      ] }
     ]
   },
   parallel_led: {
     id: 'parallel_led', name: 'Module A4: Parallel LED Lab (Config A vs B)', category: 'led_labs',
-    defaults: { configMode: 'B', vSource: 9, rBranch: 750, ledVf: 2.0, targetMa: 10 },
+    defaults: { configMode: 'B', vSource: 9, rBranch: 750, ledVf: 2.0, targetMa: 10, powerOn: true, switchClosed: true, wireConnected: true, ledPolarity: 'forward' },
     controls: [
       { key: 'configMode', label: 'Parallel Arrangement', type: 'select', options: [
         { value: 'B', label: 'Config B (Recommended): Individual Resistor per LED' },
@@ -144,12 +168,16 @@ export const ANALOG_CIRCUIT_DEFS = {
       ] },
       { key: 'vSource', label: 'DC Supply (Vs)', min: 3, max: 15, step: 0.5, unit: 'V' },
       { key: 'ledVf', label: 'Nominal LED Vf (Red = 2.0 V)', min: 1.6, max: 3.4, step: 0.1, unit: 'V' },
-      { key: 'rBranch', label: 'Resistor Value (R)', min: 100, max: 2200, step: 10, unit: 'Ω' }
+      { key: 'rBranch', label: 'Resistor Value (R)', min: 0, max: 2200, step: 10, unit: 'Ω' },
+      { key: 'ledPolarity', label: 'LED Polarity', type: 'select', options: [
+        { value: 'forward', label: 'Forward Bias (Anode + → Cathode −)' },
+        { value: 'reverse', label: 'Reverse Polarity (Blocked)' }
+      ] }
     ]
   },
   series_parallel_led: {
     id: 'series_parallel_led', name: 'Module A5: Series-Parallel LED Combinations', category: 'led_labs',
-    defaults: { topology: '2s2p', vSource: 9, ledVf: 2.0, targetMa: 10, rBranch: 510 },
+    defaults: { topology: '2s2p', vSource: 9, ledVf: 2.0, targetMa: 10, rBranch: 510, powerOn: true, switchClosed: true, wireConnected: true, ledPolarity: 'forward' },
     controls: [
       { key: 'topology', label: 'LED Array Topology', type: 'select', options: [
         { value: '2s1p', label: '2 LEDs in Series (1 Branch)' },
@@ -162,7 +190,11 @@ export const ANALOG_CIRCUIT_DEFS = {
       { key: 'vSource', label: 'DC Supply (Vs)', min: 3, max: 18, step: 0.5, unit: 'V' },
       { key: 'ledVf', label: 'Per-LED Forward Voltage (Vf)', min: 1.8, max: 3.3, step: 0.1, unit: 'V' },
       { key: 'targetMa', label: 'Branch Target Current', min: 5, max: 20, step: 1, unit: 'mA' },
-      { key: 'rBranch', label: 'Per-Branch Resistor (R)', min: 47, max: 2200, step: 10, unit: 'Ω' }
+      { key: 'rBranch', label: 'Per-Branch Resistor (R)', min: 0, max: 2200, step: 10, unit: 'Ω' },
+      { key: 'ledPolarity', label: 'LED Polarity', type: 'select', options: [
+        { value: 'forward', label: 'Forward Bias (Anode + → Cathode −)' },
+        { value: 'reverse', label: 'Reverse Polarity (Blocked)' }
+      ] }
     ]
   },
 
@@ -601,8 +633,53 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
   }
   if (circuitId === 'psu_5v_dc') return simulatePsuWrapper(p);
 
+  const gateDcConnectivity = () => {
+    const powerOn = p.powerOn !== false;
+    const switchClosed = p.switchClosed !== false;
+    const wireConnected = p.wireConnected !== false;
+    if (!powerOn) {
+      return {
+        ok: true, errors: [], warnings: ['DC Power Supply is OFF — circuit current is 0 A.'],
+        circuitStatus: { powerOn: false, switchClosed, wireConnected, ledOn: false, ledGlow: 0, iLed: 0, vLed: 0, vRes: 0, connectionStatus: 'POWER_OFF' },
+        metrics: { Status: 'POWER OFF', 'Circuit Current': '0 A', 'Total Current (IT)': '0 A', 'Output Voltage': '0.00 V' },
+        standardPanel: makeStandardPanel({ vin: '0.00 V', vout: '0.00 V', iTotal: '0 A', iBranch: '0 A', rTotal: '—', power: '0 W' }),
+        waveforms: flatDcWaveforms(0, 0, 0, 'Current (mA)'),
+        calculations: [],
+        assumptions: ['Power supply switched OFF'],
+        flowRate: 0
+      };
+    }
+    if (!switchClosed) {
+      return {
+        ok: true, errors: [], warnings: ['Circuit Switch is OPEN — open loop, current = 0 A.'],
+        circuitStatus: { powerOn: true, switchClosed: false, wireConnected, ledOn: false, ledGlow: 0, iLed: 0, vLed: 0, vRes: 0, connectionStatus: 'SWITCH_OPEN' },
+        metrics: { Status: 'SWITCH OPEN', 'Circuit Current': '0 A', 'Total Current (IT)': '0 A', 'Output Voltage': '0.00 V' },
+        standardPanel: makeStandardPanel({ vin: `${(p.vSource || 0).toFixed(2)} V`, vout: '0.00 V', iTotal: '0 A', iBranch: '0 A', rTotal: 'Open (∞)', power: '0 W' }),
+        waveforms: flatDcWaveforms(p.vSource || 0, 0, 0, 'Current (mA)'),
+        calculations: [],
+        assumptions: ['Switch is OPEN'],
+        flowRate: 0
+      };
+    }
+    if (!wireConnected) {
+      return {
+        ok: false, errors: ['BROKEN WIRE: Connecting wire is disconnected — floating node with 0 A current.'], warnings: [],
+        circuitStatus: { powerOn: true, switchClosed: true, wireConnected: false, ledOn: false, ledGlow: 0, iLed: 0, vLed: 0, vRes: 0, connectionStatus: 'BROKEN_WIRE' },
+        metrics: { Status: 'BROKEN WIRE', 'Circuit Current': '0 A', 'Total Current (IT)': '0 A' },
+        standardPanel: makeStandardPanel({ vin: `${(p.vSource || 0).toFixed(2)} V`, vout: '0.00 V', iTotal: '0 A', iBranch: '0 A', rTotal: 'Open (∞)', power: '0 W' }),
+        waveforms: flatDcWaveforms(p.vSource || 0, 0, 0, 'Current (mA)'),
+        calculations: [],
+        assumptions: ['Disconnected wire detected'],
+        flowRate: 0
+      };
+    }
+    return null;
+  };
+
   switch (circuitId) {
     case 'ohms_law': {
+      const blocked = gateDcConnectivity();
+      if (blocked) return blocked;
       const mna = solveLinearMNA({
         numNodes: 1,
         voltageSources: [{ name: 'Vs', p: 1, n: 0, value: p.vSource }],
@@ -613,6 +690,7 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const power = mna.branchCurrents.R1.power;
       return {
         ok: true, errors: [], warnings: mna.warnings,
+        circuitStatus: { powerOn: true, switchClosed: true, wireConnected: true, ledOn: false, ledGlow: 0, iLed: i, vLed: 0, vRes: p.vSource, connectionStatus: 'CLOSED_VALID' },
         metrics: { 'Supply Voltage': `${p.vSource.toFixed(2)} V`, 'Resistance (R1)': formatSI(p.r1, 'Ω'), 'Circuit Current': formatSI(i, 'A'), 'Resistor Voltage': `${p.vSource.toFixed(2)} V`, 'Resistor Power': formatSI(power, 'W') },
         standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${p.vSource.toFixed(2)} V`, iTotal: formatSI(i, 'A'), iBranch: formatSI(i, 'A'), rTotal: formatSI(p.r1, 'Ω'), power: formatSI(power, 'W') }),
         comparison: {
@@ -636,6 +714,8 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
     }
 
     case 'series_resistors': {
+      const blocked = gateDcConnectivity();
+      if (blocked) return blocked;
       const mna = solveLinearMNA({
         numNodes: 3,
         voltageSources: [{ name: 'Vs', p: 1, n: 0, value: p.vSource }],
@@ -654,6 +734,7 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const pTot = p.vSource * i;
       return {
         ok: true, errors: [], warnings: mna.warnings,
+        circuitStatus: { powerOn: true, switchClosed: true, wireConnected: true, ledOn: false, ledGlow: 0, iLed: i, vLed: v2 + v3, vRes: v1, connectionStatus: 'CLOSED_VALID' },
         metrics: { 'Total Resistance (RT)': formatSI(req, 'Ω'), 'Series Current (I)': formatSI(i, 'A'), 'V(R1)': `${v1.toFixed(3)} V`, 'V(R2)': `${v2.toFixed(3)} V`, 'V(R3)': `${v3.toFixed(3)} V`, 'KVL Check (V1+V2+V3)': `${(v1 + v2 + v3).toFixed(3)} V` },
         standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${(v2 + v3).toFixed(3)} V (Node 2)`, iTotal: formatSI(i, 'A'), iBranch: `${formatSI(i, 'A')} (same in all)`, rTotal: formatSI(req, 'Ω'), power: formatSI(pTot, 'W') }),
         comparison: {
@@ -680,6 +761,8 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
     }
 
     case 'parallel_resistors': {
+      const blocked = gateDcConnectivity();
+      if (blocked) return blocked;
       const mna = solveLinearMNA({
         numNodes: 1,
         voltageSources: [{ name: 'Vs', p: 1, n: 0, value: p.vSource }],
@@ -698,6 +781,7 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const pTot = p.vSource * it;
       return {
         ok: true, errors: [], warnings: mna.warnings,
+        circuitStatus: { powerOn: true, switchClosed: true, wireConnected: true, ledOn: false, ledGlow: 0, iLed: it, vLed: p.vSource, vRes: p.vSource, connectionStatus: 'CLOSED_VALID' },
         metrics: { 'Equivalent RT': formatSI(req, 'Ω'), 'Total Current (IT)': formatSI(it, 'A'), 'I1 (R1)': formatSI(i1, 'A'), 'I2 (R2)': formatSI(i2, 'A'), 'I3 (R3)': formatSI(i3, 'A'), 'Branch Voltage': `${p.vSource.toFixed(2)} V (equal)` },
         standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${p.vSource.toFixed(2)} V`, iTotal: formatSI(it, 'A'), iBranch: `I1=${formatSI(i1,'A')}, I2=${formatSI(i2,'A')}, I3=${formatSI(i3,'A')}`, rTotal: formatSI(req, 'Ω'), power: formatSI(pTot, 'W') }),
         comparison: {
@@ -723,6 +807,8 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
     }
 
     case 'series_parallel_resistors': {
+      const blocked = gateDcConnectivity();
+      if (blocked) return blocked;
       const mna = solveLinearMNA({
         numNodes: 2,
         voltageSources: [{ name: 'Vs', p: 1, n: 0, value: p.vSource }],
@@ -742,6 +828,7 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const pTot = p.vSource * it;
       return {
         ok: true, errors: [], warnings: mna.warnings,
+        circuitStatus: { powerOn: true, switchClosed: true, wireConnected: true, ledOn: false, ledGlow: 0, iLed: it, vLed: v2, vRes: p.vSource - v2, connectionStatus: 'CLOSED_VALID' },
         metrics: { 'Req (R1 + R2||R3)': formatSI(req, 'Ω'), 'Total Current (IT)': formatSI(it, 'A'), 'V(R1)': `${(p.vSource - v2).toFixed(3)} V`, 'V(Parallel Node)': `${v2.toFixed(3)} V`, 'I(R2) / I(R3)': `${formatSI(i2, 'A')} / ${formatSI(i3, 'A')}`, 'Total Power': formatSI(pTot, 'W') },
         standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${v2.toFixed(3)} V`, iTotal: formatSI(it, 'A'), iBranch: `I2=${formatSI(i2,'A')}, I3=${formatSI(i3,'A')}`, rTotal: formatSI(req, 'Ω'), power: formatSI(pTot, 'W') }),
         componentTelemetry: {
@@ -760,71 +847,164 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
     }
 
     case 'led_circuit': {
+      const powerOn = p.powerOn !== false;
+      const switchClosed = p.switchClosed !== false;
+      const wireConnected = p.wireConnected !== false;
+      const ledPolarity = p.ledPolarity || 'forward';
+      const faultMode = p.faultMode || 'normal';
       const targetA = (p.targetMa || 10) / 1000;
       const rExact = Math.max(0, (p.vSource - p.ledVf) / targetA);
       const rNearest = nearestStandardResistor(rExact, 'ceil');
-      const conducting = p.vSource > p.ledVf;
-      const iLed = conducting ? (p.vSource - p.ledVf) / p.r1 : 0;
-      const vRes = conducting ? p.vSource - p.ledVf : 0;
-      const pRes = iLed * vRes;
-      const pLed = iLed * (conducting ? p.ledVf : 0);
-      const warnings = [];
-      if (!conducting) warnings.push(`Supply (${p.vSource} V) ≤ LED forward voltage (${p.ledVf} V): LED cannot forward-bias.`);
-      if (iLed > 0.025) warnings.push(`High LED current (${formatSI(iLed, 'A')})! Standard 5mm LEDs are rated for ≤ 20–30 mA.`);
+
+      const sol = solveConnectedLedCircuit({
+        vSource: p.vSource,
+        powerOn,
+        switchClosed,
+        wireConnected,
+        rSeries: p.r1,
+        ledVf: p.ledVf,
+        ledPolarity,
+        faultMode
+      });
+
+      const iLed = sol.iLed;
+      const vLed = sol.vLed;
+      const vRes = sol.vRes;
+      const pRes = sol.pRes;
+      const pLed = sol.pLed;
+      const ledStateLabel = sol.ledOn
+        ? 'ON (Forward-Biased)'
+        : (sol.connectionStatus === 'POWER_OFF'
+          ? 'OFF (Power OFF)'
+          : sol.connectionStatus === 'SWITCH_OPEN'
+            ? 'OFF (Switch OPEN)'
+            : sol.connectionStatus === 'BROKEN_WIRE'
+              ? 'OFF (Broken Wire)'
+              : sol.connectionStatus === 'REVERSE_POLARITY'
+                ? 'OFF (Reverse Polarity)'
+                : sol.connectionStatus === 'SHORT_CIRCUIT'
+                  ? 'OFF / FAULT (Short Circuit)'
+                  : 'OFF (Vs ≤ Vf)');
+
       return {
-        ok: true, errors: [], warnings,
+        ok: sol.ok,
+        errors: sol.errors,
+        warnings: sol.warnings,
+        ledGlow: sol.ledGlow,
+        circuitStatus: {
+          powerOn: sol.powerOn,
+          switchClosed: sol.switchClosed,
+          wireConnected: sol.wireConnected,
+          ledPolarity,
+          faultMode,
+          ledOn: sol.ledOn,
+          ledGlow: sol.ledGlow,
+          iLed,
+          vLed,
+          vRes,
+          connectionStatus: sol.connectionStatus
+        },
         metrics: {
-          'LED State': conducting ? 'ON (Forward-Biased)' : 'OFF (Vs ≤ Vf)',
+          'LED State': ledStateLabel,
           'Ideal R (for target I)': `${rExact.toFixed(1)} Ω (Nearest std: ${rNearest} Ω)`,
           'Actual LED Current': formatSI(iLed, 'A'),
-          'LED Voltage (Vf)': `${(conducting ? p.ledVf : p.vSource).toFixed(2)} V`,
+          'LED Voltage (Vf)': `${vLed.toFixed(2)} V`,
           'Resistor Voltage (Vr)': `${vRes.toFixed(2)} V`,
           'Total Power (P_R + P_LED)': formatSI(pRes + pLed, 'W')
         },
-        standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${(conducting ? p.ledVf : p.vSource).toFixed(2)} V (LED)`, iTotal: formatSI(iLed, 'A'), iBranch: formatSI(iLed, 'A'), rTotal: formatSI(p.r1, 'Ω'), power: formatSI(pRes + pLed, 'W') }),
+        standardPanel: makeStandardPanel({
+          vin: `${(sol.powerOn ? p.vSource : 0).toFixed(2)} V`,
+          vout: `${vLed.toFixed(2)} V (LED)`,
+          iTotal: formatSI(iLed, 'A'),
+          iBranch: formatSI(iLed, 'A'),
+          rTotal: formatSI(p.r1, 'Ω'),
+          power: formatSI(pRes + pLed, 'W')
+        }),
         comparison: {
           ideal: `For ${p.targetMa} mA: R_exact = (${p.vSource} - ${p.ledVf})/${p.targetMa}mA = ${rExact.toFixed(1)} Ω`,
-          practical: `Nearest E24 resistor ${rNearest} Ω yields I = ${formatSI((p.vSource - p.ledVf) / rNearest, 'A')}; current setting R=${p.r1} Ω yields ${formatSI(iLed, 'A')}.`,
-          numerical: `P_R = ${formatSI(pRes, 'W')}, P_LED = ${formatSI(pLed, 'W')}`,
-          hardware: 'Longer LED leg = Anode (+ toward R/Vs), shorter leg/flat edge = Cathode (− toward GND).'
+          practical: `Nearest E24 resistor ${rNearest} Ω yields I = ${formatSI(Math.max(0, p.vSource - p.ledVf) / rNearest, 'A')}; current circuit yields ${formatSI(iLed, 'A')}.`,
+          numerical: `P_R = ${formatSI(pRes, 'W')}, P_LED = ${formatSI(pLed, 'W')} (${sol.connectionStatus})`,
+          hardware: 'Longer LED leg = Anode (+ toward R/Vs), shorter leg/flat edge = Cathode (− toward GND). Never omit the series resistor!'
         },
         componentTelemetry: {
-          r1: { name: 'Current-Limiting Resistor R', value: `${p.r1} Ω`, pinout: 'Node 1 (+Vs) → Node 2 (LED Anode)', terminalFn: 'Limits LED current to safe level', voltage: `${vRes.toFixed(2)} V`, current: formatSI(iLed, 'A'), power: formatSI(pRes, 'W') },
-          led: { name: `${p.ledColor || 'Red'} 5mm LED`, value: `Vf ≈ ${p.ledVf} V`, pinout: 'Long lead = Anode (A), Flat edge/short = Cathode (K)', terminalFn: 'Emits light under forward bias', voltage: `${(conducting ? p.ledVf : p.vSource).toFixed(2)} V`, current: formatSI(iLed, 'A'), power: formatSI(pLed, 'W') }
+          source: { name: 'DC Supply Vs', value: `${p.vSource} V (${sol.powerOn ? 'ON' : 'OFF'})`, pinout: 'Pin 1 (+), Pin 2 (GND)', terminalFn: 'Provides loop EMF when switched ON', voltage: `${(sol.powerOn ? p.vSource : 0).toFixed(2)} V`, current: formatSI(iLed, 'A'), power: formatSI((sol.powerOn ? p.vSource : 0) * iLed, 'W') },
+          r1: { name: 'Current-Limiting Resistor R', value: `${p.r1} Ω`, pinout: 'Switch → LED Anode', terminalFn: 'Limits LED current to safe level', voltage: `${vRes.toFixed(2)} V`, current: formatSI(iLed, 'A'), power: formatSI(pRes, 'W') },
+          led: { name: `${p.ledColor || 'Red'} 5mm LED (${ledPolarity === 'reverse' ? 'REVERSED' : 'Forward'})`, value: `Vf ≈ ${p.ledVf} V`, pinout: 'Long lead = Anode (A), Flat edge/short = Cathode (K)', terminalFn: 'Emits light proportional to forward current (clicking LED only inspects it)', voltage: `${vLed.toFixed(2)} V`, current: formatSI(iLed, 'A'), power: formatSI(pLed, 'W') }
         },
-        waveforms: flatDcWaveforms(p.vSource, conducting ? p.ledVf : p.vSource),
+        waveforms: flatDcWaveforms(sol.powerOn ? p.vSource : 0, vLed, iLed * 1000, 'Current (mA)'),
         calculations: [
           { label: 'Required Limiting Resistor', formula: 'R = (Vs - Vf) / I_target', substituted: `(${p.vSource} - ${p.ledVf}) / ${(targetA).toFixed(3)}`, result: `${rExact.toFixed(1)} Ω (Use ${rNearest} Ω)` },
-          { label: 'Actual Current with Selected R', formula: 'I = (Vs - Vf) / R', substituted: `(${p.vSource} - ${p.ledVf}) / ${p.r1}`, result: formatSI(iLed, 'A') }
+          { label: 'Solved Loop Current', formula: 'I = (Vs - Vf) / R (when closed & forward-biased)', substituted: `Power=${sol.powerOn ? 'ON' : 'OFF'}, Switch=${sol.switchClosed ? 'CLOSED' : 'OPEN'}, Wire=${sol.wireConnected ? 'OK' : 'BROKEN'}`, result: formatSI(iLed, 'A') }
         ],
-        assumptions: [`Constant LED Vf = ${p.ledVf} V illustrative piecewise model`, 'Standard 5mm indicator LED nominal max 20 mA'],
-        flowRate: conducting ? Math.min(3, Math.max(0.2, iLed * 120)) : 0
+        assumptions: [`Constant LED Vf = ${p.ledVf} V piecewise model`, 'LED brightness depends strictly on calculated circuit current (> 0.01 mA)'],
+        flowRate: sol.ledOn ? Math.min(3, Math.max(0.2, iLed * 120)) : 0
       };
     }
 
     case 'parallel_led': {
+      const powerOn = p.powerOn !== false;
+      const switchClosed = p.switchClosed !== false;
+      const wireConnected = p.wireConnected !== false;
+      const isRev = p.ledPolarity === 'reverse';
+      const loopActive = powerOn && switchClosed && wireConnected && !isRev;
       const isConfigA = p.configMode === 'A';
+
+      if (!loopActive || p.rBranch <= 0) {
+        const status = !powerOn ? 'POWER_OFF' : !switchClosed ? 'SWITCH_OPEN' : !wireConnected ? 'BROKEN_WIRE' : isRev ? 'REVERSE_POLARITY' : 'SHORT_CIRCUIT';
+        const isErr = status === 'BROKEN_WIRE' || status === 'SHORT_CIRCUIT';
+        const msg = status === 'POWER_OFF' ? 'Power Supply is OFF — all LEDs OFF (0 mA).'
+          : status === 'SWITCH_OPEN' ? 'Switch is OPEN — circuit broken, all LEDs OFF.'
+            : status === 'BROKEN_WIRE' ? 'BROKEN WIRE: Return path disconnected — all LEDs OFF.'
+              : status === 'REVERSE_POLARITY' ? 'REVERSE POLARITY: Parallel LEDs are reverse-biased — 0 mA.'
+                : 'SHORT CIRCUIT (R = 0 Ω): Missing current-limiting resistance!';
+        return {
+          ok: !isErr,
+          errors: isErr ? [msg] : [],
+          warnings: isErr ? [] : [msg],
+          ledGlow: 0,
+          ledStates: [false, false, false],
+          circuitStatus: { powerOn, switchClosed, wireConnected, ledPolarity: p.ledPolarity || 'forward', ledOn: false, ledGlow: 0, iLed: 0, vLed: isRev ? -p.vSource : 0, vRes: 0, connectionStatus: status },
+          metrics: {
+            'Configuration': isConfigA ? 'A: Shared Resistor (Not Recommended)' : 'B: Dedicated Resistor per LED (Recommended)',
+            'Each Branch Current (I1=I2=I3)': '0 A',
+            'Total Supply Current (IT)': '0 A',
+            'Each LED Voltage': `${(isRev ? -p.vSource : 0).toFixed(2)} V`,
+            'Each Resistor Voltage': '0.00 V',
+            'Total Circuit Power': '0 W'
+          },
+          standardPanel: makeStandardPanel({ vin: `${(powerOn ? p.vSource : 0).toFixed(2)} V`, vout: '0.00 V', iTotal: '0 A', iBranch: '0 A', rTotal: formatSI(p.rBranch, 'Ω'), power: '0 W' }),
+          waveforms: flatDcWaveforms(powerOn ? p.vSource : 0, 0),
+          calculations: [],
+          assumptions: ['Circuit inactive or blocked by open switch / broken wire / reverse polarity'],
+          flowRate: 0
+        };
+      }
+
       if (isConfigA) {
-        // Configuration A: one shared resistor + 3 LEDs with slight real-world Vf variance solved via Shockley KCL
         const vfSpread = [Math.max(1.2, p.ledVf - 0.15), p.ledVf, p.ledVf + 0.15];
         const sol = solveParallelLedShockley(p.vSource, p.rBranch, vfSpread);
         const [i1, i2, i3] = sol.currents;
         const iTotal = sol.iTotal;
         const vClamp = sol.nodeV;
         const conducting = p.vSource > vfSpread[0] && iTotal > 1e-5;
+        const ledStates = sol.currents.map((cur) => conducting && cur > 5e-5);
         const pct1 = iTotal > 0 ? ((i1 / iTotal) * 100).toFixed(1) : '0.0';
         const pct2 = iTotal > 0 ? ((i2 / iTotal) * 100).toFixed(1) : '0.0';
         const pct3 = iTotal > 0 ? ((i3 / iTotal) * 100).toFixed(1) : '0.0';
+        const vResShared = Math.max(0, p.vSource - vClamp);
         return {
           ok: true, errors: [],
           warnings: ['Config A Warning (Not Recommended): Sharing one resistor causes severe Shockley exponential current hogging in the lowest-Vf LED!'],
+          ledGlow: conducting ? Math.min(1, Math.max(0.1, iTotal / 0.03)) : 0,
+          ledStates,
+          circuitStatus: { powerOn, switchClosed, wireConnected, ledPolarity: 'forward', ledOn: conducting, ledGlow: conducting ? 0.8 : 0, iLed: iTotal, vLed: vClamp, vRes: vResShared, connectionStatus: conducting ? 'CLOSED_VALID' : 'BELOW_VF' },
           metrics: {
             'Configuration': 'A: Shared Resistor (Not Recommended)',
             'Total Current (IT)': formatSI(iTotal, 'A'),
             'Branch Currents (I1 / I2 / I3)': `${formatSI(i1, 'A')} / ${formatSI(i2, 'A')} / ${formatSI(i3, 'A')}`,
             'Current Split (%)': `${pct1}% / ${pct2}% / ${pct3}%`,
             'Clamped Node Voltage': `${vClamp.toFixed(2)} V`,
-            'Shared Resistor Drop': `${Math.max(0, p.vSource - vClamp).toFixed(2)} V`
+            'Shared Resistor Drop': `${vResShared.toFixed(2)} V`
           },
           standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${vClamp.toFixed(2)} V`, iTotal: formatSI(iTotal, 'A'), iBranch: `Unequal: ${formatSI(i1, 'A')} / ${formatSI(i2, 'A')} / ${formatSI(i3, 'A')}`, rTotal: formatSI(p.rBranch, 'Ω'), power: formatSI(p.vSource * iTotal, 'W') }),
           waveforms: flatDcWaveforms(p.vSource, vClamp),
@@ -840,8 +1020,12 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const iBranch = conducting ? (p.vSource - p.ledVf) / p.rBranch : 0;
       const iTotal = 3 * iBranch;
       const vRes = conducting ? p.vSource - p.ledVf : 0;
+      const glow = conducting ? Math.min(1, Math.max(0.08, iBranch / 0.02)) : 0;
       return {
         ok: true, errors: [], warnings: conducting ? [] : ['Supply voltage must exceed Vf to forward-bias LEDs.'],
+        ledGlow: glow,
+        ledStates: [conducting && iBranch > 1e-5, conducting && iBranch > 1e-5, conducting && iBranch > 1e-5],
+        circuitStatus: { powerOn, switchClosed, wireConnected, ledPolarity: 'forward', ledOn: conducting, ledGlow: glow, iLed: iTotal, vLed: conducting ? p.ledVf : p.vSource, vRes, connectionStatus: conducting ? 'CLOSED_VALID' : 'BELOW_VF' },
         metrics: {
           'Configuration': 'B: Dedicated Resistor per LED (Recommended)',
           'Each Branch Current (I1=I2=I3)': formatSI(iBranch, 'A'),
@@ -862,6 +1046,10 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
     }
 
     case 'series_parallel_led': {
+      const powerOn = p.powerOn !== false;
+      const switchClosed = p.switchClosed !== false;
+      const wireConnected = p.wireConnected !== false;
+      const isRev = p.ledPolarity === 'reverse';
       const mapTopo = {
         '2s1p': { s: 2, p: 1 }, '3s1p': { s: 3, p: 1 },
         '1s2p': { s: 1, p: 2 }, '1s3p': { s: 1, p: 3 },
@@ -869,6 +1057,25 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       };
       const cfg = mapTopo[p.topology] || { s: 2, p: 2 };
       const vString = cfg.s * p.ledVf;
+
+      if (!powerOn || !switchClosed || !wireConnected || isRev || p.rBranch <= 0) {
+        const status = !powerOn ? 'POWER_OFF' : !switchClosed ? 'SWITCH_OPEN' : !wireConnected ? 'BROKEN_WIRE' : isRev ? 'REVERSE_POLARITY' : 'SHORT_CIRCUIT';
+        const isErr = status === 'BROKEN_WIRE' || status === 'SHORT_CIRCUIT';
+        return {
+          ok: !isErr,
+          errors: isErr ? [`${status}: LED array inactive (0 A).`] : [],
+          warnings: isErr ? [] : [`${status}: LED array OFF (0 A).`],
+          ledGlow: 0,
+          circuitStatus: { powerOn, switchClosed, wireConnected, ledPolarity: p.ledPolarity || 'forward', ledOn: false, ledGlow: 0, iLed: 0, vLed: 0, vRes: 0, connectionStatus: status },
+          metrics: { 'Array Layout': `${cfg.p} Parallel Branch(es) × ${cfg.s} Series LEDs`, 'Branch Current': '0 A', 'Total Current': '0 A' },
+          standardPanel: makeStandardPanel({ vin: `${(powerOn ? p.vSource : 0).toFixed(2)} V`, vout: '0.00 V', iTotal: '0 A', iBranch: '0 A', rTotal: formatSI(p.rBranch / cfg.p, 'Ω'), power: '0 W' }),
+          waveforms: flatDcWaveforms(powerOn ? p.vSource : 0, 0),
+          calculations: [],
+          assumptions: ['LED array disconnected or reverse-biased'],
+          flowRate: 0
+        };
+      }
+
       const sufficient = p.vSource > vString;
       if (!sufficient) {
         return errorResult([`Insufficient supply voltage! ${cfg.s} LEDs in series require > ${vString.toFixed(1)} V, but Vs = ${p.vSource.toFixed(1)} V.`]);
@@ -880,8 +1087,11 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const iTotal = cfg.p * iBranch;
       const vRes = p.vSource - vString;
       const pRes = iBranch * vRes;
+      const glow = Math.min(1, Math.max(0.08, iBranch / 0.02));
       return {
         ok: true, errors: [], warnings: [],
+        ledGlow: glow,
+        circuitStatus: { powerOn, switchClosed, wireConnected, ledPolarity: 'forward', ledOn: iBranch > 1e-5, ledGlow: glow, iLed: iTotal, vLed: vString, vRes, connectionStatus: 'CLOSED_VALID' },
         metrics: {
           'Array Layout': `${cfg.p} Parallel Branch(es) × ${cfg.s} Series LEDs`,
           'Required String Vf': `${vString.toFixed(2)} V`,
@@ -897,11 +1107,73 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
           { label: 'Total Array Current', formula: 'IT = N_parallel × I_branch', substituted: `${cfg.p} × ${formatSI(iBranch, 'A')}`, result: formatSI(iTotal, 'A') }
         ],
         assumptions: [`Supply Vs (${p.vSource} V) > String threshold (${vString.toFixed(1)} V)`, 'Each parallel string has its own limiting resistor'],
-        flowRate: 1.5
+        flowRate: iBranch > 1e-5 ? 1.5 : 0
+      };
+    }
+
+    case 'wheatstone_bridge': {
+      const wb = solveWheatstoneBridge({
+        vSource: p.vSource,
+        powerOn: p.powerOn !== false,
+        r1: p.r1,
+        r2: p.r2,
+        r3: p.r3,
+        r4: p.r4,
+        rg: p.rg || 100
+      });
+      if (!wb.ok) return errorResult(wb.errors);
+      return {
+        ok: true,
+        errors: [],
+        warnings: wb.powerOn ? (wb.balanced ? [] : [`Unbalanced Bridge: Adjust R4 to ${wb.r4Balanced.toFixed(1)} Ω (or R3 to ${((p.r1 * p.r4) / p.r2).toFixed(1)} Ω) to null galvanometer.`]) : ['DC Supply is OFF — bridge output is 0 V and galvanometer is at zero.'],
+        bridgeData: wb,
+        circuitStatus: {
+          powerOn: wb.powerOn,
+          switchClosed: true,
+          wireConnected: true,
+          ledOn: false,
+          ledGlow: 0,
+          iLed: wb.iTotal,
+          vLed: wb.vOut,
+          vRes: wb.vB,
+          connectionStatus: wb.status
+        },
+        metrics: {
+          'Bridge Status': wb.status,
+          'Bridge Output (Vout = VD−VB)': `${wb.vOut.toFixed(4)} V`,
+          'Galvanometer Current (Ig)': formatSI(wb.iGalv, 'A'),
+          'Galvanometer Deflection': wb.deflectionDir,
+          'Node B (Left) / Node D (Right)': `${wb.vB.toFixed(3)} V / ${wb.vD.toFixed(3)} V`,
+          'Balanced R4 = (R2·R3)/R1': formatSI(wb.r4Balanced, 'Ω')
+        },
+        standardPanel: makeStandardPanel({
+          vin: `${(wb.powerOn ? p.vSource : 0).toFixed(2)} V`,
+          vout: `${wb.vOut.toFixed(4)} V (Vout)`,
+          iTotal: formatSI(wb.iTotal, 'A'),
+          iBranch: `Ig = ${formatSI(wb.iGalv, 'A')}`,
+          rTotal: formatSI(equivalentParallel([p.r1 + p.r2, p.r3 + p.r4]), 'Ω'),
+          power: formatSI((wb.powerOn ? p.vSource : 0) * wb.iTotal, 'W')
+        }),
+        componentTelemetry: {
+          source: { name: 'Bridge DC Supply Vs', value: `${p.vSource} V (${wb.powerOn ? 'ON' : 'OFF'})`, pinout: 'Top Node A (+Vs) ↔ Bottom Node C (GND)', terminalFn: 'Excites both resistive divider arms', voltage: `${(wb.powerOn ? p.vSource : 0).toFixed(2)} V`, current: formatSI(wb.iTotal, 'A'), power: formatSI((wb.powerOn ? p.vSource : 0) * wb.iTotal, 'W') },
+          r1: { name: 'Upper-Left Resistor R1', value: formatSI(p.r1, 'Ω'), pinout: 'Node A (+Vs) → Node B (Left)', terminalFn: 'Known ratio arm R1', voltage: `${((wb.powerOn ? p.vSource : 0) - wb.vB).toFixed(3)} V`, current: formatSI(wb.branchCurrents?.R1?.current || 0, 'A'), power: formatSI(wb.branchCurrents?.R1?.power || 0, 'W') },
+          r2: { name: 'Lower-Left Resistor R2', value: formatSI(p.r2, 'Ω'), pinout: 'Node B (Left) → Node C (GND)', terminalFn: 'Known ratio arm R2', voltage: `${wb.vB.toFixed(3)} V`, current: formatSI(wb.branchCurrents?.R2?.current || 0, 'A'), power: formatSI(wb.branchCurrents?.R2?.power || 0, 'W') },
+          r3: { name: 'Upper-Right Resistor R3', value: formatSI(p.r3, 'Ω'), pinout: 'Node A (+Vs) → Node D (Right)', terminalFn: 'Variable standard arm R3', voltage: `${((wb.powerOn ? p.vSource : 0) - wb.vD).toFixed(3)} V`, current: formatSI(wb.branchCurrents?.R3?.current || 0, 'A'), power: formatSI(wb.branchCurrents?.R3?.power || 0, 'W') },
+          r4: { name: 'Lower-Right Resistor R4', value: formatSI(p.r4, 'Ω'), pinout: 'Node D (Right) → Node C (GND)', terminalFn: 'Unknown resistance arm Rx = R4', voltage: `${wb.vD.toFixed(3)} V`, current: formatSI(wb.branchCurrents?.R4?.current || 0, 'A'), power: formatSI(wb.branchCurrents?.R4?.power || 0, 'W') }
+        },
+        waveforms: flatDcWaveforms(wb.powerOn ? p.vSource : 0, wb.vOut, wb.iGalv * 1000, 'Galv Ig (mA)'),
+        calculations: [
+          { label: 'Balance Condition', formula: 'R1 / R2 = R3 / R4  ⇔  R4 = (R2 × R3) / R1', substituted: `(${p.r2} × ${p.r3}) / ${p.r1}`, result: `${wb.r4Balanced.toFixed(2)} Ω` },
+          { label: 'Unbalanced Output Voltage', formula: 'Vout = Vs × [R4/(R3+R4) − R2/(R1+R2)]', substituted: `${wb.powerOn ? p.vSource : 0} × [${p.r4}/${p.r3 + p.r4} − ${p.r2}/${p.r1 + p.r2}]`, result: `${wb.vOut.toFixed(4)} V (Ig = ${formatSI(wb.iGalv, 'A')})` }
+        ],
+        assumptions: [`Galvanometer internal coil resistance Rg = ${p.rg || 100} Ω`, 'Solved simultaneously via open-circuit formula and 3-node MNA'],
+        flowRate: wb.powerOn ? Math.min(2.5, Math.max(0.3, wb.iTotal * 120)) : 0
       };
     }
 
     case 'voltage_divider': {
+      const blocked = gateDcConnectivity();
+      if (blocked) return blocked;
       const mna = solveLinearMNA({
         numNodes: 2,
         voltageSources: [{ name: 'Vin', p: 1, n: 0, value: p.vSource }],
@@ -915,6 +1187,7 @@ export function simulateAnalogCircuit(circuitId, rawParams = {}, simTime = 0) {
       const i = mna.sourceCurrents.Vin;
       return {
         ok: true, errors: [], warnings: mna.warnings,
+        circuitStatus: { powerOn: true, switchClosed: true, wireConnected: true, ledOn: false, ledGlow: 0, iLed: i, vLed: vout, vRes: p.vSource - vout, connectionStatus: 'CLOSED_VALID' },
         metrics: { 'Vin': `${p.vSource.toFixed(2)} V`, 'Vout (Node 2)': `${vout.toFixed(3)} V`, 'Divider Ratio': `${(p.r2 / (p.r1 + p.r2)).toFixed(3)}`, 'Current (I)': formatSI(i, 'A') },
         standardPanel: makeStandardPanel({ vin: `${p.vSource.toFixed(2)} V`, vout: `${vout.toFixed(3)} V`, iTotal: formatSI(i, 'A'), iBranch: formatSI(i, 'A'), rTotal: formatSI(p.r1 + p.r2, 'Ω'), power: formatSI(p.vSource * i, 'W') }),
         waveforms: flatDcWaveforms(p.vSource, vout),

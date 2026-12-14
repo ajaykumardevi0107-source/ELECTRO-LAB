@@ -5,6 +5,7 @@ export const NAV_ITEMS = [
   { id: 'analog', label: 'Analog Electronics', icon: '∿' },
   { id: 'digital', label: 'Digital Electronics', icon: '⊞' },
   { id: 'simulator', label: 'Circuit Simulator', icon: '⚡' },
+  { id: 'virtual_lab', label: 'Virtual Electronics Lab', icon: '🔌' },
   { id: 'power_supply', label: 'Power Supply Design (5 V)', icon: '🔋' },
   { id: 'filters', label: 'Frequency Response & Filters', icon: '⧗' },
   { id: 'oscilloscope', label: 'Virtual Oscilloscope', icon: '〰' },
@@ -87,7 +88,7 @@ export function Sidebar({ activePage, onNavigate, isOpen, onClose, analogPct, di
 
         <div className="p-3 border-t text-[11px] font-mono" style=${{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
           <div>v2.0 Virtual Bench Ready</div>
-          <div>243 Topics • 50+ Simulators</div>
+          <div>244 Topics • 50+ Simulators</div>
         </div>
       </aside>
     </div>

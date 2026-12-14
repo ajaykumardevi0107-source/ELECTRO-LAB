@@ -42,7 +42,7 @@ export function DashboardPage({
               "Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering."
             </p>
             <p className="text-sm" style=${{ color: 'var(--text-secondary)' }}>
-              Welcome back, ${userState.learnerName}. ElecSpark integrates 243 structured Analog & Digital topics with real-time IEEE logic gate simulation, Universal Gate synthesis, 5 V Power Supply Design, 16-Chapter Filters & Bode Labs, K-Map minimization, and breadboard translation.
+              Welcome back, ${userState.learnerName}. ElecSpark integrates 244 structured Analog & Digital topics with real-time IEEE logic gate simulation, Universal Gate synthesis, 5 V Power Supply Design, 16-Chapter Filters & Bode Labs, K-Map minimization, Wheatstone Bridge, and Virtual Breadboard Lab.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -93,7 +93,7 @@ export function DashboardPage({
         <div className="lab-card lab-card-interactive p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">12 MODULES • 159 TOPICS</span>
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">12 MODULES • 160 TOPICS</span>
               <span className="font-mono font-bold text-sm text-cyan-400">${analogPct}%</span>
             </div>
             <h3 className="font-display font-bold text-xl" style=${{ color: 'var(--text-primary)' }}>Analog Electronics</h3>
@@ -148,6 +148,7 @@ export function DashboardPage({
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1">
               <button onClick=${() => onNavigate('simulator')} className="lab-badge badge-l1 cursor-pointer">Circuit Sim</button>
+              <button onClick=${() => onNavigate('virtual_lab')} className="lab-badge badge-warn cursor-pointer">Breadboard Lab</button>
               <button onClick=${() => onNavigate('oscilloscope')} className="lab-badge badge-l2 cursor-pointer">Oscilloscope</button>
               <button onClick=${() => onNavigate('kmap')} className="lab-badge badge-l3 cursor-pointer">K-Map Lab</button>
             </div>

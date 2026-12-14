@@ -6,6 +6,7 @@ import { AnalogSchematic } from '../../components/CircuitCanvas/AnalogSchematic.
 import { DigitalSchematic } from '../../components/CircuitCanvas/DigitalSchematic.js';
 import { WaveformCanvas, BodeCanvas } from '../../components/WaveformCanvas/WaveformCanvas.js';
 import { useAnimationLoop } from '../../hooks/useAnimationFrame.js';
+import { PracticalAssessmentPanel } from '../../components/PracticalAssessment/PracticalAssessmentPanel.js';
 
 export function SimulatorPage({
   initialLaunch,
@@ -112,10 +113,41 @@ export function SimulatorPage({
   };
 
   const currentAnalogDef = ANALOG_CIRCUIT_DEFS[circuitId] || ANALOG_CIRCUIT_DEFS.ohms_law;
-  const simResult = useMemo(
+  const rawSimResult = useMemo(
     () => simulateAnalogCircuit(circuitId, params, simStatus === 'idle' ? 0 : simTime),
     [circuitId, params, simTime, simStatus]
   );
+  const simResult = useMemo(() => {
+    if (simStatus !== 'idle') return rawSimResult;
+    return {
+      ...rawSimResult,
+      flowRate: 0,
+      ledGlow: 0,
+      ledStates: [false, false, false],
+      circuitStatus: {
+        ...(rawSimResult.circuitStatus || {}),
+        powerOn: params.powerOn !== false,
+        switchClosed: params.switchClosed !== false,
+        wireConnected: params.wireConnected !== false,
+        ledOn: false,
+        ledGlow: 0,
+        iLed: 0,
+        vLed: 0,
+        vRes: 0,
+        connectionStatus: 'SIMULATION_STOPPED'
+      }
+    };
+  }, [rawSimResult, simStatus, params]);
+
+  const toggleCircuitParam = (key) => {
+    setParams((prev) => ({
+      ...prev,
+      [key]: !(prev[key] !== false)
+    }));
+  };
+  const supportsPowerSwitch = Object.prototype.hasOwnProperty.call(currentAnalogDef.defaults || {}, 'powerOn');
+  const supportsSwitch = Object.prototype.hasOwnProperty.call(currentAnalogDef.defaults || {}, 'switchClosed');
+  const supportsWire = Object.prototype.hasOwnProperty.call(currentAnalogDef.defaults || {}, 'wireConnected');
 
   // Digital evaluation
   const currentDigDef = DIGITAL_CIRCUIT_DEFS.find((d) => d.id === digitalId) || DIGITAL_CIRCUIT_DEFS[0];
@@ -174,14 +206,15 @@ export function SimulatorPage({
           `)}
         </div>
 
-        <!-- Transport Controls: Start, Pause, Resume, Reset, Speed -->
+        <!-- Transport Controls: Start, Pause, Stop, Resume, Reset, Speed -->
         ${labMode !== 'digital' && html`
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
             <button onClick=${() => { resetTime(); setSimStatus('running'); }} className="lab-btn lab-btn-primary px-2.5 py-1 text-xs">▶ Start</button>
             ${simStatus === 'running'
               ? html`<button onClick=${() => setSimStatus('paused')} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs">❚❚ Pause</button>`
               : html`<button onClick=${() => setSimStatus('running')} className="lab-btn lab-btn-secondary px-2.5 py-1 text-xs">▶ Resume</button>`}
-            <button onClick=${() => { resetTime(); setParams({ ...currentAnalogDef.defaults }); }} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs">↺ Reset</button>
+            <button onClick=${() => { resetTime(); setSimStatus('idle'); }} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs text-rose-400">■ Stop</button>
+            <button onClick=${() => { resetTime(); setParams({ ...currentAnalogDef.defaults }); setSimStatus('running'); }} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs">↺ Reset</button>
             <select className="lab-select py-1 text-xs" value=${speed} onChange=${(e) => setSpeed(Number(e.target.value))}>
               <option value="0.25">0.25× Speed</option>
               <option value="0.5">0.5× Speed</option>
@@ -397,12 +430,104 @@ export function SimulatorPage({
                 </div>
               `}
 
+              ${(supportsPowerSwitch || supportsSwitch || supportsWire) && html`
+                <div className="lab-card p-3 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs font-mono font-semibold" style=${{ color: 'var(--accent-cyan-bright)' }}>
+                      Interactive Power, Switch & Connectivity Controls
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      ${supportsPowerSwitch && html`
+                        <button
+                          onClick=${() => toggleCircuitParam('powerOn')}
+                          className="lab-btn px-3 py-1 text-xs font-mono"
+                          style=${params.powerOn !== false
+                            ? { background: 'rgba(16,185,129,0.2)', borderColor: '#10b981', color: '#34d399' }
+                            : { background: 'rgba(244,63,94,0.16)', borderColor: '#f43f5e', color: '#fda4af' }}
+                        >
+                          ⚡ Power Supply: ${params.powerOn !== false ? 'ON' : 'OFF'}
+                        </button>
+                      `}
+                      ${supportsSwitch && html`
+                        <button
+                          onClick=${() => toggleCircuitParam('switchClosed')}
+                          className="lab-btn px-3 py-1 text-xs font-mono"
+                          style=${params.switchClosed !== false
+                            ? { background: 'rgba(6,182,212,0.18)', borderColor: '#22d3ee', color: '#22d3ee' }
+                            : { background: 'rgba(245,158,11,0.16)', borderColor: '#f59e0b', color: '#fbbf24' }}
+                        >
+                          ⏻ Switch: ${params.switchClosed !== false ? 'CLOSED' : 'OPEN'}
+                        </button>
+                      `}
+                      ${supportsWire && html`
+                        <button
+                          onClick=${() => toggleCircuitParam('wireConnected')}
+                          className="lab-btn px-3 py-1 text-xs font-mono"
+                          style=${params.wireConnected !== false && params.faultMode !== 'open_wire'
+                            ? { background: 'rgba(16,185,129,0.12)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }
+                            : { background: 'rgba(244,63,94,0.16)', borderColor: '#f43f5e', color: '#fda4af' }}
+                        >
+                          ${params.wireConnected !== false && params.faultMode !== 'open_wire' ? '🔗 Wire: CONNECTED (Click to Break)' : '✂ Wire: DISCONNECTED (Reconnect)'}
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                  ${simResult.circuitStatus && html`
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] font-mono">
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>POWER</div>
+                        <div className="font-bold" style=${{ color: simResult.circuitStatus.powerOn ? '#34d399' : '#fb7185' }}>
+                          ${simResult.circuitStatus.powerOn ? 'ON' : 'OFF'}
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>SWITCH</div>
+                        <div className="font-bold" style=${{ color: simResult.circuitStatus.switchClosed ? '#22d3ee' : '#fbbf24' }}>
+                          ${simResult.circuitStatus.switchClosed ? 'CLOSED' : 'OPEN'}
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>CURRENT</div>
+                        <div className="font-bold" style=${{ color: 'var(--accent-cyan-bright)' }}>
+                          ${(simResult.circuitStatus.iLed * 1000).toFixed(2)} mA
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>V(LED/OUT)</div>
+                        <div className="font-bold" style=${{ color: 'var(--text-primary)' }}>
+                          ${Number(simResult.circuitStatus.vLed || 0).toFixed(2)} V
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>V(RESISTOR)</div>
+                        <div className="font-bold" style=${{ color: '#fbbf24' }}>
+                          ${Number(simResult.circuitStatus.vRes || 0).toFixed(2)} V
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>LED STATUS</div>
+                        <div className="font-bold" style=${{ color: simResult.circuitStatus.ledOn ? '#34d399' : '#94a3b8' }}>
+                          ${simResult.circuitStatus.ledOn ? '● ON' : '○ OFF'}
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                        <div style=${{ color: 'var(--text-muted)' }}>CONNECTION</div>
+                        <div className="font-bold truncate" style=${{ color: simResult.circuitStatus.connectionStatus === 'CLOSED_VALID' || simResult.circuitStatus.connectionStatus === 'BALANCED BRIDGE' ? '#34d399' : '#fbbf24' }}>
+                          ${simResult.circuitStatus.connectionStatus}
+                        </div>
+                      </div>
+                    </div>
+                  `}
+                </div>
+              `}
+
               <${AnalogSchematic}
                 circuitId=${circuitId}
                 params=${params}
                 simResult=${simResult}
                 running=${simStatus === 'running'}
                 onSelectComponent=${setSelectedPart}
+                onToggleParam=${toggleCircuitParam}
               />
 
               ${selectedPart && html`
@@ -522,6 +647,8 @@ export function SimulatorPage({
                   </ul>
                 </div>
               </div>
+
+              <${PracticalAssessmentPanel} circuitId=${circuitId} simResult=${simResult} />
             </div>
           </div>
         `

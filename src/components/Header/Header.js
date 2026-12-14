@@ -35,7 +35,7 @@ export function Header({ activePage, activeTopic, userState, onToggleTheme, onOp
           <input
             type="text"
             className="lab-input w-full text-xs pr-7"
-            placeholder="Search 243 topics (e.g., 5 V PSU, RL LPF, Clamper)..."
+            placeholder="Search 244 topics (e.g., Wheatstone, 5 V PSU, RL LPF)..."
             value=${searchQuery}
             onInput=${(e) => onSearchChange(e.target.value)}
           />

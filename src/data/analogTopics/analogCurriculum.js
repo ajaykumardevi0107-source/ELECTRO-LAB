@@ -62,7 +62,8 @@ export const ANALOG_MODULES = [
       [42, 'Zener Diode', 'zener_diode', 'Heavily doped diode engineered to operate safely in sharp reverse breakdown for shunt voltage regulation.'],
       [43, 'LED', 'led_circuit', 'Light Emitting Diode converting direct bandgap recombination energy into narrow-spectrum photons under forward bias.'],
       [44, 'Photodiode', 'pn_diode', 'Reverse-biased PN/PIN junction generating photocurrent linearly proportional to incident optical irradiance.'],
-      [45, 'Schottky Diode', 'pn_diode', 'Metal-semiconductor barrier diode featuring low forward drop (0.2–0.3 V) and zero minority-carrier reverse recovery delay.']
+      [45, 'Schottky Diode', 'pn_diode', 'Metal-semiconductor barrier diode featuring low forward drop (0.2–0.3 V) and zero minority-carrier reverse recovery delay.'],
+      [46, 'WHEATSTONE BRIDGE – PRINCIPLE, FORMULA, CIRCUIT DIAGRAM AND PRACTICAL SIMULATION', 'wheatstone_bridge', 'Precision four-resistor bridge network (R1/R2 = R3/R4) using null galvanometer deflection to measure unknown resistance and transducer variations.']
     ]
   },
   {
@@ -70,21 +71,21 @@ export const ANALOG_MODULES = [
     summary: 'Series, parallel, biased, dual, and multi-level diode wave-shaping circuits with conduction intervals and bias threshold analysis.',
     simId: 'pos_parallel_clipper',
     topics: [
-      [46, 'Introduction to Clippers', 'pos_parallel_clipper', 'Diode-resistor wave-shaping networks that remove portions of an AC waveform above or below a chosen threshold without altering the remaining signal.'],
-      [47, 'Positive Series Clipper', 'pos_series_clipper', 'Diode in series oriented to block the positive half-cycle (Vout = 0 when Vin ≥ -Vf) and pass the negative half-cycle.'],
-      [48, 'Negative Series Clipper', 'neg_series_clipper', 'Series diode oriented to pass positive peaks (Vin - Vf) while blocking negative excursions below Vf.'],
-      [49, 'Positive Parallel (Shunt) Clipper', 'pos_parallel_clipper', 'Shunt diode shorts positive excursions above +Vf across the output, protecting downstream loads.'],
-      [50, 'Negative Parallel (Shunt) Clipper', 'neg_parallel_clipper', 'Shunt diode conducts during negative half-cycles below -Vf, clamping negative output voltage at -Vf.'],
-      [51, 'Biased Positive Series Clipper', 'biased_pos_series_clipper', 'Adds a DC reference battery Vb to shift the positive clipping threshold from 0 V to Vb.'],
-      [52, 'Biased Negative Series Clipper', 'biased_neg_series_clipper', 'DC bias Vb shifts the negative blocking threshold so the waveform clips below Vb + Vf.'],
-      [53, 'Biased Positive Parallel Clipper', 'biased_pos_parallel_clipper', 'Shunt diode in series with DC bias Vb clips positive peaks cleanly at +(Vb + Vf).'],
-      [54, 'Biased Negative Parallel Clipper', 'biased_neg_parallel_clipper', 'Reversed shunt diode with bias Vb clips negative peaks cleanly at -(Vb + Vf).'],
-      [55, 'Dual Positive and Negative Clipper', 'dual_pos_neg_clipper', 'Antiparallel diode pair limiting both positive and negative excursions symmetrically.'],
-      [56, 'Series Dual Clipper', 'series_dual_clipper', 'Dual-threshold series diode arrangement passing only excursions outside a deadband window.'],
-      [57, 'Parallel Dual Clipper', 'parallel_dual_clipper', 'Antiparallel biased shunt branches producing symmetrical or asymmetrical square-like flat-topped outputs.'],
-      [58, 'Combination Clipper Circuits', 'combination_diode_network', 'Asymmetric dual clipping network using independent positive and negative bias thresholds.'],
-      [59, 'Multi-Level Clipper Circuits', 'combination_diode_network', 'Stepped diode-resistor ladder creating piecewise-linear wave shaping across multiple voltage thresholds.'],
-      [60, 'Practical Clipper Applications', 'dual_pos_neg_clipper', 'Overvoltage ESD rail protection, audio soft-clipping overdrive, and square-wave synthesis from sine inputs.']
+      [47, 'Introduction to Clippers', 'pos_parallel_clipper', 'Diode-resistor wave-shaping networks that remove portions of an AC waveform above or below a chosen threshold without altering the remaining signal.'],
+      [48, 'Positive Series Clipper', 'pos_series_clipper', 'Diode in series oriented to block the positive half-cycle (Vout = 0 when Vin ≥ -Vf) and pass the negative half-cycle.'],
+      [49, 'Negative Series Clipper', 'neg_series_clipper', 'Series diode oriented to pass positive peaks (Vin - Vf) while blocking negative excursions below Vf.'],
+      [50, 'Positive Parallel (Shunt) Clipper', 'pos_parallel_clipper', 'Shunt diode shorts positive excursions above +Vf across the output, protecting downstream loads.'],
+      [51, 'Negative Parallel (Shunt) Clipper', 'neg_parallel_clipper', 'Shunt diode conducts during negative half-cycles below -Vf, clamping negative output voltage at -Vf.'],
+      [52, 'Biased Positive Series Clipper', 'biased_pos_series_clipper', 'Adds a DC reference battery Vb to shift the positive clipping threshold from 0 V to Vb.'],
+      [53, 'Biased Negative Series Clipper', 'biased_neg_series_clipper', 'DC bias Vb shifts the negative blocking threshold so the waveform clips below Vb + Vf.'],
+      [54, 'Biased Positive Parallel Clipper', 'biased_pos_parallel_clipper', 'Shunt diode in series with DC bias Vb clips positive peaks cleanly at +(Vb + Vf).'],
+      [55, 'Biased Negative Parallel Clipper', 'biased_neg_parallel_clipper', 'Reversed shunt diode with bias Vb clips negative peaks cleanly at -(Vb + Vf).'],
+      [56, 'Dual Positive and Negative Clipper', 'dual_pos_neg_clipper', 'Antiparallel diode pair limiting both positive and negative excursions symmetrically.'],
+      [57, 'Series Dual Clipper', 'series_dual_clipper', 'Dual-threshold series diode arrangement passing only excursions outside a deadband window.'],
+      [58, 'Parallel Dual Clipper', 'parallel_dual_clipper', 'Antiparallel biased shunt branches producing symmetrical or asymmetrical square-like flat-topped outputs.'],
+      [59, 'Combination Clipper Circuits', 'combination_diode_network', 'Asymmetric dual clipping network using independent positive and negative bias thresholds.'],
+      [60, 'Multi-Level Clipper Circuits', 'combination_diode_network', 'Stepped diode-resistor ladder creating piecewise-linear wave shaping across multiple voltage thresholds.'],
+      [61, 'Practical Clipper Applications', 'dual_pos_neg_clipper', 'Overvoltage ESD rail protection, audio soft-clipping overdrive, and square-wave synthesis from sine inputs.']
     ]
   },
   {
@@ -92,18 +93,18 @@ export const ANALOG_MODULES = [
     summary: 'DC restorers and level shifters using capacitor charge storage, diode switching, and RC time constant design.',
     simId: 'pos_series_clamper',
     topics: [
-      [61, 'Introduction to Clampers', 'pos_series_clamper', 'Capacitor-diode-resistor networks that shift the entire AC waveform vertically by adding a DC offset without distorting peak-to-peak amplitude.'],
-      [62, 'Positive Clamper', 'pos_series_clamper', 'Shifts the waveform upward so its negative peak sits near 0 V (or -Vf) and positive peak reaches ~2Vp.'],
-      [63, 'Negative Clamper', 'neg_series_clamper', 'Shifts the waveform downward so its positive peak sits near 0 V (or +Vf) and negative peak reaches ~-2Vp.'],
-      [64, 'Positive Series Clamper', 'pos_series_clamper', 'Series coupling capacitor charges during negative peaks through the shunt diode to restore a positive DC baseline.'],
-      [65, 'Negative Series Clamper', 'neg_series_clamper', 'Series capacitor charges during positive peaks, clamping the top envelope to ground.'],
-      [66, 'Positive Parallel Clamper', 'pos_parallel_clamper', 'Parallel clamper configuration emphasizing load resistor discharge path and fast diode recharge.'],
-      [67, 'Negative Parallel Clamper', 'neg_parallel_clamper', 'Parallel negative DC restorer keeping peak positive excursions tied to reference potential.'],
-      [68, 'Biased Positive Clamper', 'biased_pos_clamper', 'Adds DC bias Vb to clamp the negative trough precisely to Vb - Vf.'],
-      [69, 'Biased Negative Clamper', 'biased_neg_clamper', 'Adds DC bias Vb to clamp the positive crest precisely to Vb + Vf.'],
-      [70, 'Series Clamper Circuits', 'pos_series_clamper', 'Analysis of diode conduction intervals, rapid capacitor charging τ_charge = Rf·C, and slow discharge τ_discharge = R·C.'],
-      [71, 'Parallel Clamper Circuits', 'neg_parallel_clamper', 'Comparison of shunt discharge impedance and tilt error when RC < 5T.'],
-      [72, 'Practical Clamper Applications', 'biased_pos_clamper', 'Video DC restoration, level shifting for ADC inputs, and input stages of voltage multipliers.']
+      [62, 'Introduction to Clampers', 'pos_series_clamper', 'Capacitor-diode-resistor networks that shift the entire AC waveform vertically by adding a DC offset without distorting peak-to-peak amplitude.'],
+      [63, 'Positive Clamper', 'pos_series_clamper', 'Shifts the waveform upward so its negative peak sits near 0 V (or -Vf) and positive peak reaches ~2Vp.'],
+      [64, 'Negative Clamper', 'neg_series_clamper', 'Shifts the waveform downward so its positive peak sits near 0 V (or +Vf) and negative peak reaches ~-2Vp.'],
+      [65, 'Positive Series Clamper', 'pos_series_clamper', 'Series coupling capacitor charges during negative peaks through the shunt diode to restore a positive DC baseline.'],
+      [66, 'Negative Series Clamper', 'neg_series_clamper', 'Series capacitor charges during positive peaks, clamping the top envelope to ground.'],
+      [67, 'Positive Parallel Clamper', 'pos_parallel_clamper', 'Parallel clamper configuration emphasizing load resistor discharge path and fast diode recharge.'],
+      [68, 'Negative Parallel Clamper', 'neg_parallel_clamper', 'Parallel negative DC restorer keeping peak positive excursions tied to reference potential.'],
+      [69, 'Biased Positive Clamper', 'biased_pos_clamper', 'Adds DC bias Vb to clamp the negative trough precisely to Vb - Vf.'],
+      [70, 'Biased Negative Clamper', 'biased_neg_clamper', 'Adds DC bias Vb to clamp the positive crest precisely to Vb + Vf.'],
+      [71, 'Series Clamper Circuits', 'pos_series_clamper', 'Analysis of diode conduction intervals, rapid capacitor charging τ_charge = Rf·C, and slow discharge τ_discharge = R·C.'],
+      [72, 'Parallel Clamper Circuits', 'neg_parallel_clamper', 'Comparison of shunt discharge impedance and tilt error when RC < 5T.'],
+      [73, 'Practical Clamper Applications', 'biased_pos_clamper', 'Video DC restoration, level shifting for ADC inputs, and input stages of voltage multipliers.']
     ]
   },
   {
@@ -111,17 +112,17 @@ export const ANALOG_MODULES = [
     summary: 'Half-wave, centre-tapped, and bridge rectifiers, C/L/LC/Pi filters, ripple factor, efficiency, and regulation.',
     simId: 'bridge_rectifier',
     topics: [
-      [73, 'Half-Wave Rectifier', 'half_wave_rectifier', 'Single-diode rectifier passing one half-cycle per AC period (Vdc = Vp/π, ripple freq = f, η = 40.6%).'],
-      [74, 'Full-Wave Rectifier', 'full_wave_rectifier', 'Converts both AC half-cycles into unidirectional pulsating DC, doubling ripple frequency to 2f.'],
-      [75, 'Centre-Tapped Rectifier', 'full_wave_rectifier', 'Two-diode full-wave rectifier using a centre-tapped transformer secondary; requires diodes rated for PIV = 2Vp.'],
-      [76, 'Bridge Rectifier', 'bridge_rectifier', 'Four-diode bridge requiring no centre tap, achieving PIV = Vp per diode with 2·Vf forward drop.'],
-      [77, 'Capacitor Filter', 'bridge_rectifier', 'Shunt electrolytic capacitor storing peak energy during conduction and supplying load current between peaks.'],
-      [78, 'Inductor Filter', 'bridge_rectifier', 'Series choke opposing current changes to smooth pulsating rectifier current under heavy loads.'],
-      [79, 'LC Filter', 'bridge_rectifier', 'L-section choke-input filter combining series inductance and shunt capacitance for superior ripple attenuation.'],
-      [80, 'Pi Filter', 'bridge_rectifier', 'C-L-C three-element π filter delivering ultra-low ripple DC at the expense of higher diode surge current.'],
-      [81, 'Ripple Factor', 'bridge_rectifier', 'Ratio of RMS AC ripple component to average DC output voltage: γ = Vr(rms)/Vdc.'],
-      [82, 'Rectifier Efficiency', 'bridge_rectifier', 'Ratio of DC power delivered to the load to total AC input power supplied by the transformer secondary.'],
-      [83, 'Voltage Regulation', 'zener_diode', 'Percentage drop in output voltage from no-load to full-load conditions: %VR = (V_NL - V_FL)/V_FL × 100%.']
+      [74, 'Half-Wave Rectifier', 'half_wave_rectifier', 'Single-diode rectifier passing one half-cycle per AC period (Vdc = Vp/π, ripple freq = f, η = 40.6%).'],
+      [75, 'Full-Wave Rectifier', 'full_wave_rectifier', 'Converts both AC half-cycles into unidirectional pulsating DC, doubling ripple frequency to 2f.'],
+      [76, 'Centre-Tapped Rectifier', 'full_wave_rectifier', 'Two-diode full-wave rectifier using a centre-tapped transformer secondary; requires diodes rated for PIV = 2Vp.'],
+      [77, 'Bridge Rectifier', 'bridge_rectifier', 'Four-diode bridge requiring no centre tap, achieving PIV = Vp per diode with 2·Vf forward drop.'],
+      [78, 'Capacitor Filter', 'bridge_rectifier', 'Shunt electrolytic capacitor storing peak energy during conduction and supplying load current between peaks.'],
+      [79, 'Inductor Filter', 'bridge_rectifier', 'Series choke opposing current changes to smooth pulsating rectifier current under heavy loads.'],
+      [80, 'LC Filter', 'bridge_rectifier', 'L-section choke-input filter combining series inductance and shunt capacitance for superior ripple attenuation.'],
+      [81, 'Pi Filter', 'bridge_rectifier', 'C-L-C three-element π filter delivering ultra-low ripple DC at the expense of higher diode surge current.'],
+      [82, 'Ripple Factor', 'bridge_rectifier', 'Ratio of RMS AC ripple component to average DC output voltage: γ = Vr(rms)/Vdc.'],
+      [83, 'Rectifier Efficiency', 'bridge_rectifier', 'Ratio of DC power delivered to the load to total AC input power supplied by the transformer secondary.'],
+      [84, 'Voltage Regulation', 'zener_diode', 'Percentage drop in output voltage from no-load to full-load conditions: %VR = (V_NL - V_FL)/V_FL × 100%.']
     ]
   },
   {
@@ -129,12 +130,12 @@ export const ANALOG_MODULES = [
     summary: 'Complete 5 V regulated DC power supply chain: step-down transformer, bridge rectifier, reservoir capacitor ripple, LM7805/AMS1117/LM2596 regulators, dropout & heatsink thermal design.',
     simId: 'psu_5v_dc',
     topics: [
-      [84, '5 V DC Power Supply Architecture', 'psu_5v_dc', 'End-to-end AC-to-DC regulated supply: Transformer → Full-Wave Bridge → Reservoir Capacitor → 5 V Regulator → Load.'],
-      [85, 'Bridge Rectification in Power Supplies', 'psu_5v_dc', 'Computes secondary peak Vp = Vs·√2 and rectified waveform Vrect(t) = max(|Vp·sin(ωt)| − 1.4 V, 0).'],
-      [86, 'Reservoir Capacitor & Ripple Sizing', 'psu_5v_dc', 'Full-wave ripple approximation Vr(pp) = I/(2·f·C) balancing capacitance, mains frequency (50/60 Hz), and load draw.'],
-      [87, 'LM7805 Linear Regulator & Dropout Check', 'psu_5v_dc', 'Classic 3-terminal linear pass regulator (Vdrop = 2.0 V) requiring Vcap(min) ≥ 7.0 V to prevent output dropout notch.'],
-      [88, 'AMS1117-5.0 LDO vs LM2596-5.0 Buck', 'psu_5v_dc', 'Compares low-dropout 1.15 V LDO headroom against 88% efficient LM2596 switching buck converter power savings.'],
-      [89, 'Regulator Thermal & Heatsink Design', 'psu_5v_dc', 'Computes linear heat Pd = (Vin_avg − 5 V)·IL, junction temperature Tj = Ta + Pd·θJA, and aluminum heatsink requirements.']
+      [85, '5 V DC Power Supply Architecture', 'psu_5v_dc', 'End-to-end AC-to-DC regulated supply: Transformer → Full-Wave Bridge → Reservoir Capacitor → 5 V Regulator → Load.'],
+      [86, 'Bridge Rectification in Power Supplies', 'psu_5v_dc', 'Computes secondary peak Vp = Vs·√2 and rectified waveform Vrect(t) = max(|Vp·sin(ωt)| − 1.4 V, 0).'],
+      [87, 'Reservoir Capacitor & Ripple Sizing', 'psu_5v_dc', 'Full-wave ripple approximation Vr(pp) = I/(2·f·C) balancing capacitance, mains frequency (50/60 Hz), and load draw.'],
+      [88, 'LM7805 Linear Regulator & Dropout Check', 'psu_5v_dc', 'Classic 3-terminal linear pass regulator (Vdrop = 2.0 V) requiring Vcap(min) ≥ 7.0 V to prevent output dropout notch.'],
+      [89, 'AMS1117-5.0 LDO vs LM2596-5.0 Buck', 'psu_5v_dc', 'Compares low-dropout 1.15 V LDO headroom against 88% efficient LM2596 switching buck converter power savings.'],
+      [90, 'Regulator Thermal & Heatsink Design', 'psu_5v_dc', 'Computes linear heat Pd = (Vin_avg − 5 V)·IL, junction temperature Tj = Ta + Pd·θJA, and aluminum heatsink requirements.']
     ]
   },
   {
@@ -142,15 +143,15 @@ export const ANALOG_MODULES = [
     summary: 'Doublers, triplers, quadruplers, Cockcroft-Walton cascades, charging sequences, and real-world loading losses.',
     simId: 'voltage_doubler',
     topics: [
-      [90, 'Introduction to Voltage Multipliers', 'voltage_doubler', 'Diode-capacitor charge-pump networks generating DC multiples of peak AC voltage without heavy step-up transformers (note: Pin ≥ Pout, current capability drops as voltage multiplies).'],
-      [91, 'Voltage Doubler', 'voltage_doubler', 'Two-diode, two-capacitor rectifier producing ~2Vp DC output at light load.'],
-      [92, 'Half-Wave Voltage Doubler', 'half_wave_doubler', 'Cascade of a clamper stage (C1, D1) and a peak detector (D2, C2) operating at ripple frequency f.'],
-      [93, 'Full-Wave Voltage Doubler', 'full_wave_doubler', 'Dual complementary half-wave rectifiers charging two series capacitors on alternate half-cycles (ripple frequency 2f).'],
-      [94, 'Voltage Tripler', 'voltage_tripler', 'Three-stage diode-capacitor ladder yielding ≈ 3Vp open-circuit DC minus 3·Vf and load sag.'],
-      [95, 'Voltage Quadrupler', 'voltage_quadrupler', 'Four-stage cascade yielding ≈ 4Vp open-circuit DC; demonstrates severe capacitive regulation drop under load.'],
-      [96, 'Cascaded Voltage Multiplier', 'cockcroft_walton', 'Modular N-stage Greinacher ladder scaling voltage by 2n·Vp with cubic load-sag scaling ∝ n³.'],
-      [97, 'Cockcroft-Walton Voltage Multiplier', 'cockcroft_walton', 'Classic ladder topology analyzing stage capacitor voltage ratings, ripple ΔV, and load-dependent droop.'],
-      [98, 'Practical Voltage Multiplier Applications', 'cockcroft_walton', 'Low-current HV bias rails, CRT/photomultiplier supplies, LCD backlights, and safe low-voltage educational demonstrations.']
+      [91, 'Introduction to Voltage Multipliers', 'voltage_doubler', 'Diode-capacitor charge-pump networks generating DC multiples of peak AC voltage without heavy step-up transformers (note: Pin ≥ Pout, current capability drops as voltage multiplies).'],
+      [92, 'Voltage Doubler', 'voltage_doubler', 'Two-diode, two-capacitor rectifier producing ~2Vp DC output at light load.'],
+      [93, 'Half-Wave Voltage Doubler', 'half_wave_doubler', 'Cascade of a clamper stage (C1, D1) and a peak detector (D2, C2) operating at ripple frequency f.'],
+      [94, 'Full-Wave Voltage Doubler', 'full_wave_doubler', 'Dual complementary half-wave rectifiers charging two series capacitors on alternate half-cycles (ripple frequency 2f).'],
+      [95, 'Voltage Tripler', 'voltage_tripler', 'Three-stage diode-capacitor ladder yielding ≈ 3Vp open-circuit DC minus 3·Vf and load sag.'],
+      [96, 'Voltage Quadrupler', 'voltage_quadrupler', 'Four-stage cascade yielding ≈ 4Vp open-circuit DC; demonstrates severe capacitive regulation drop under load.'],
+      [97, 'Cascaded Voltage Multiplier', 'cockcroft_walton', 'Modular N-stage Greinacher ladder scaling voltage by 2n·Vp with cubic load-sag scaling ∝ n³.'],
+      [98, 'Cockcroft-Walton Voltage Multiplier', 'cockcroft_walton', 'Classic ladder topology analyzing stage capacitor voltage ratings, ripple ΔV, and load-dependent droop.'],
+      [99, 'Practical Voltage Multiplier Applications', 'cockcroft_walton', 'Low-current HV bias rails, CRT/photomultiplier supplies, LCD backlights, and safe low-voltage educational demonstrations.']
     ]
   },
   {
@@ -158,17 +159,17 @@ export const ANALOG_MODULES = [
     summary: 'NPN & PNP BJTs, characteristic curves, switching & amplification, CE/CB/CC configurations, MOSFETs, and JFETs.',
     simId: 'npn_transistor',
     topics: [
-      [99, 'NPN Transistor', 'npn_transistor', 'Three-layer bipolar transistor where small base-into-emitter current controls larger collector-to-emitter electron current (Ic = β·Ib).'],
-      [100, 'PNP Transistor', 'pnp_transistor', 'Complementary BJT using hole majority conduction from emitter to collector when base is pulled ~0.7 V below emitter.'],
-      [101, 'BJT Construction', 'npn_transistor', 'Heavily doped Emitter, thin lightly doped Base, and moderately doped wide Collector region engineered for high α ≈ 0.99.'],
-      [102, 'BJT Characteristics', 'npn_transistor', 'Input (Ib vs Vbe) and output (Ic vs Vce) curves defining Cutoff, Active, and Saturation operating regions.'],
-      [103, 'Transistor as a Switch', 'transistor_switch', 'Driving the BJT cleanly between Cutoff (Ib=0, Vce=Vcc) and hard Saturation (Ib > Ic(sat)/β, Vce≈0.2V).'],
-      [104, 'Transistor as an Amplifier', 'transistor_amplifier', 'Biasing at the Q-point in the active region so small AC base variations produce large linear collector voltage swings.'],
-      [105, 'Common Emitter Configuration', 'transistor_amplifier', 'Most widely used amplifier configuration offering high voltage gain (Av = -Rc/(r\'e + Re)), high current gain, and 180° phase inversion.'],
-      [106, 'Common Base Configuration', 'npn_transistor', 'Low input impedance, high output impedance, unity current gain (α < 1), wide high-frequency bandwidth.'],
-      [107, 'Common Collector Configuration', 'npn_transistor', 'Emitter follower providing ~1× voltage gain, high input impedance, and low output impedance for impedance buffering.'],
-      [108, 'MOSFET', 'mosfet_switch', 'Voltage-controlled insulated-gate field-effect transistor (Id = k(Vgs - Vth)² in saturation) with virtually zero DC gate current.'],
-      [109, 'JFET', 'transistor_amplifier', 'Depletion-mode voltage-controlled transistor using reverse-biased PN gate junction to pinch off channel conduction.']
+      [100, 'NPN Transistor', 'npn_transistor', 'Three-layer bipolar transistor where small base-into-emitter current controls larger collector-to-emitter electron current (Ic = β·Ib).'],
+      [101, 'PNP Transistor', 'pnp_transistor', 'Complementary BJT using hole majority conduction from emitter to collector when base is pulled ~0.7 V below emitter.'],
+      [102, 'BJT Construction', 'npn_transistor', 'Heavily doped Emitter, thin lightly doped Base, and moderately doped wide Collector region engineered for high α ≈ 0.99.'],
+      [103, 'BJT Characteristics', 'npn_transistor', 'Input (Ib vs Vbe) and output (Ic vs Vce) curves defining Cutoff, Active, and Saturation operating regions.'],
+      [104, 'Transistor as a Switch', 'transistor_switch', 'Driving the BJT cleanly between Cutoff (Ib=0, Vce=Vcc) and hard Saturation (Ib > Ic(sat)/β, Vce≈0.2V).'],
+      [105, 'Transistor as an Amplifier', 'transistor_amplifier', 'Biasing at the Q-point in the active region so small AC base variations produce large linear collector voltage swings.'],
+      [106, 'Common Emitter Configuration', 'transistor_amplifier', 'Most widely used amplifier configuration offering high voltage gain (Av = -Rc/(r\'e + Re)), high current gain, and 180° phase inversion.'],
+      [107, 'Common Base Configuration', 'npn_transistor', 'Low input impedance, high output impedance, unity current gain (α < 1), wide high-frequency bandwidth.'],
+      [108, 'Common Collector Configuration', 'npn_transistor', 'Emitter follower providing ~1× voltage gain, high input impedance, and low output impedance for impedance buffering.'],
+      [109, 'MOSFET', 'mosfet_switch', 'Voltage-controlled insulated-gate field-effect transistor (Id = k(Vgs - Vth)² in saturation) with virtually zero DC gate current.'],
+      [110, 'JFET', 'transistor_amplifier', 'Depletion-mode voltage-controlled transistor using reverse-biased PN gate junction to pinch off channel conduction.']
     ]
   },
   {
@@ -176,22 +177,22 @@ export const ANALOG_MODULES = [
     summary: 'Complete 16-chapter Frequency Response curriculum: ideal vs practical curves, Series RL/RC LPF & HPF, -3 dB half-power point, Band-Pass, Band-Stop, Bode plots & practical labs.',
     simId: 'rl_low_pass',
     topics: [
-      [110, 'Ch 1: Introduction to Filters', 'rc_low_pass', 'Frequency-selective reactive networks separating passband signals from stopband interference.'],
-      [111, 'Ch 2: Types of Filters', 'rc_low_pass', 'Classification of Low-Pass, High-Pass, Band-Pass, and Band-Stop filters via H(0), H(fc), and H(∞).'],
-      [112, 'Ch 3: Ideal vs Practical Frequency Response', 'rc_low_pass', 'Brick-wall rectangular ideal cutoff contrasted against causal -20 dB/decade practical filter roll-off.'],
-      [113, 'Ch 4: Passive Low-Pass Filters', 'rc_low_pass', 'Shunt capacitive bypass and series inductive choke topologies with passive gain bound 0 ≤ |H| ≤ 1.'],
-      [114, 'Ch 5: Series RL Low-Pass Filter', 'rl_low_pass', 'Output across R: H(jω)=R/(R+jωL), cutoff fc=R/(2πL), τ=L/R, and phase φ=-tan⁻¹(ωL/R).'],
-      [115, 'Ch 6: Series RC Low-Pass Filter', 'rc_low_pass', 'Output across C: H(jω)=1/(1+jωRC), cutoff fc=1/(2πRC), τ=RC, and audio/DAC smoothing.'],
-      [116, 'Ch 7: Cutoff Frequency and Half-Power Point', 'rc_low_pass', 'Proof that reactance equality |X|=R drops load power P/Pmax to 50% and voltage amplitude to 70.71%.'],
-      [117, 'Ch 8: Understanding -3 dB Frequency', 'rc_low_pass', 'Logarithmic equivalence 10·log10(0.5) = 20·log10(1/√2) = -3.0103 dB for Bode corner measurements.'],
-      [118, 'Ch 9: Frequency Response Derivation', 'rc_low_pass', 'Complex jω phasor derivation separating transfer magnitude |N|/|D| and phase angle ∠N−∠D.'],
-      [119, 'Ch 10: Passive High-Pass Filters', 'rc_high_pass', 'DC-blocking series capacitors and shunt-inductor topologies with phase lead (+90° → +45° → 0°).'],
-      [120, 'Ch 11: Series RL High-Pass Filter', 'rl_high_pass', 'Output across shunt inductor L: H(jω)=jωL/(R+jωL), shorting DC to GND and passing high frequencies.'],
-      [121, 'Ch 12: Series RC High-Pass Filter', 'rc_high_pass', 'Output across shunt resistor R: H(jω)=jωRC/(1+jωRC), blocking DC bias in amplifier coupling.'],
-      [122, 'Ch 13: Band-Pass Filters', 'rlc_band_pass', 'Series RLC resonance f0=1/(2π√(LC)), Q=(1/R)√(L/C), BW=f2−f1, and unity peak at resonance.'],
-      [123, 'Ch 14: Band-Stop Filters', 'rlc_band_stop', 'Shunt series-LC notch filter canceling f0 interferers (50/60 Hz hum) while passing DC and high f.'],
-      [124, 'Ch 15: Comparison of All Four Filters', 'rlc_band_pass', 'Unified Bode matrix & complementary identity |H_LPF|² + |H_HPF|² = 1 across frequency.'],
-      [125, 'Ch 16: Practical Applications & Filter Experiments', 'rc_low_pass', 'E24 component selection, impedance bridging (RL ≥ 10R), anti-aliasing, and audio/ECG design.']
+      [111, 'Ch 1: Introduction to Filters', 'rc_low_pass', 'Frequency-selective reactive networks separating passband signals from stopband interference.'],
+      [112, 'Ch 2: Types of Filters', 'rc_low_pass', 'Classification of Low-Pass, High-Pass, Band-Pass, and Band-Stop filters via H(0), H(fc), and H(∞).'],
+      [113, 'Ch 3: Ideal vs Practical Frequency Response', 'rc_low_pass', 'Brick-wall rectangular ideal cutoff contrasted against causal -20 dB/decade practical filter roll-off.'],
+      [114, 'Ch 4: Passive Low-Pass Filters', 'rc_low_pass', 'Shunt capacitive bypass and series inductive choke topologies with passive gain bound 0 ≤ |H| ≤ 1.'],
+      [115, 'Ch 5: Series RL Low-Pass Filter', 'rl_low_pass', 'Output across R: H(jω)=R/(R+jωL), cutoff fc=R/(2πL), τ=L/R, and phase φ=-tan⁻¹(ωL/R).'],
+      [116, 'Ch 6: Series RC Low-Pass Filter', 'rc_low_pass', 'Output across C: H(jω)=1/(1+jωRC), cutoff fc=1/(2πRC), τ=RC, and audio/DAC smoothing.'],
+      [117, 'Ch 7: Cutoff Frequency and Half-Power Point', 'rc_low_pass', 'Proof that reactance equality |X|=R drops load power P/Pmax to 50% and voltage amplitude to 70.71%.'],
+      [118, 'Ch 8: Understanding -3 dB Frequency', 'rc_low_pass', 'Logarithmic equivalence 10·log10(0.5) = 20·log10(1/√2) = -3.0103 dB for Bode corner measurements.'],
+      [119, 'Ch 9: Frequency Response Derivation', 'rc_low_pass', 'Complex jω phasor derivation separating transfer magnitude |N|/|D| and phase angle ∠N−∠D.'],
+      [120, 'Ch 10: Passive High-Pass Filters', 'rc_high_pass', 'DC-blocking series capacitors and shunt-inductor topologies with phase lead (+90° → +45° → 0°).'],
+      [121, 'Ch 11: Series RL High-Pass Filter', 'rl_high_pass', 'Output across shunt inductor L: H(jω)=jωL/(R+jωL), shorting DC to GND and passing high frequencies.'],
+      [122, 'Ch 12: Series RC High-Pass Filter', 'rc_high_pass', 'Output across shunt resistor R: H(jω)=jωRC/(1+jωRC), blocking DC bias in amplifier coupling.'],
+      [123, 'Ch 13: Band-Pass Filters', 'rlc_band_pass', 'Series RLC resonance f0=1/(2π√(LC)), Q=(1/R)√(L/C), BW=f2−f1, and unity peak at resonance.'],
+      [124, 'Ch 14: Band-Stop Filters', 'rlc_band_stop', 'Shunt series-LC notch filter canceling f0 interferers (50/60 Hz hum) while passing DC and high f.'],
+      [125, 'Ch 15: Comparison of All Four Filters', 'rlc_band_pass', 'Unified Bode matrix & complementary identity |H_LPF|² + |H_HPF|² = 1 across frequency.'],
+      [126, 'Ch 16: Practical Applications & Filter Experiments', 'rc_low_pass', 'E24 component selection, impedance bridging (RL ≥ 10R), anti-aliasing, and audio/ECG design.']
     ]
   },
   {
@@ -199,17 +200,17 @@ export const ANALOG_MODULES = [
     summary: 'RC charging/discharging transients, time constant, LPF, HPF, BPF, BSF, frequency response, gain, phase shift, and Bode plots.',
     simId: 'rc_low_pass',
     topics: [
-      [126, 'RC Charging', 'rc_charging', 'Exponential rise Vc(t) = Vs(1 - e^(-t/RC)) reaching 63.2% in 1τ and 99.3% in 5τ.'],
-      [127, 'RC Discharging', 'rc_charging', 'Exponential decay Vc(t) = V0·e^(-t/RC) as stored electrostatic energy dissipates in R.'],
-      [128, 'RC Time Constant', 'rc_charging', 'Characteristic timescale τ = R·C (seconds) governing transient bandwidth and pulse rise/fall times.'],
-      [129, 'Low-Pass Filter', 'rc_low_pass', 'Passes frequencies below fc = 1/(2πRC) and attenuates high frequencies at -20 dB/decade.'],
-      [130, 'High-Pass Filter', 'rc_high_pass', 'Blocks DC and low frequencies below fc while passing high-frequency AC signals with leading phase.'],
-      [131, 'Band-Pass Filter', 'rlc_filter', 'Resonant RLC network passing frequencies around f0 = 1/(2π√LC) within bandwidth BW = f0/Q.'],
-      [132, 'Band-Stop Filter', 'rlc_filter', 'Notch RLC filter attenuating a narrow stopband around f0 = 1/(2π√LC) while passing adjacent frequencies.'],
-      [133, 'Frequency Response', 'rc_low_pass', 'Complex transfer function H(jω) = Vout(jω)/Vin(jω) evaluated across frequency decades.'],
-      [134, 'Gain', 'rc_low_pass', 'Magnitude ratio |H(jω)| expressed linearly (V/V) or logarithmically in decibels: 20·log10(|H|).'],
-      [135, 'Phase Shift', 'rc_low_pass', 'Frequency-dependent phase angle ∠H(jω) between output and input sinusoids (-45° at fc for LPF, +45° for HPF).'],
-      [136, 'Bode Plot', 'rc_low_pass', 'Log-frequency magnitude (dB) and phase (degrees) plots revealing corner frequencies and roll-off slopes.']
+      [127, 'RC Charging', 'rc_charging', 'Exponential rise Vc(t) = Vs(1 - e^(-t/RC)) reaching 63.2% in 1τ and 99.3% in 5τ.'],
+      [128, 'RC Discharging', 'rc_charging', 'Exponential decay Vc(t) = V0·e^(-t/RC) as stored electrostatic energy dissipates in R.'],
+      [129, 'RC Time Constant', 'rc_charging', 'Characteristic timescale τ = R·C (seconds) governing transient bandwidth and pulse rise/fall times.'],
+      [130, 'Low-Pass Filter', 'rc_low_pass', 'Passes frequencies below fc = 1/(2πRC) and attenuates high frequencies at -20 dB/decade.'],
+      [131, 'High-Pass Filter', 'rc_high_pass', 'Blocks DC and low frequencies below fc while passing high-frequency AC signals with leading phase.'],
+      [132, 'Band-Pass Filter', 'rlc_filter', 'Resonant RLC network passing frequencies around f0 = 1/(2π√LC) within bandwidth BW = f0/Q.'],
+      [133, 'Band-Stop Filter', 'rlc_filter', 'Notch RLC filter attenuating a narrow stopband around f0 = 1/(2π√LC) while passing adjacent frequencies.'],
+      [134, 'Frequency Response', 'rc_low_pass', 'Complex transfer function H(jω) = Vout(jω)/Vin(jω) evaluated across frequency decades.'],
+      [135, 'Gain', 'rc_low_pass', 'Magnitude ratio |H(jω)| expressed linearly (V/V) or logarithmically in decibels: 20·log10(|H|).'],
+      [136, 'Phase Shift', 'rc_low_pass', 'Frequency-dependent phase angle ∠H(jω) between output and input sinusoids (-45° at fc for LPF, +45° for HPF).'],
+      [137, 'Bode Plot', 'rc_low_pass', 'Log-frequency magnitude (dB) and phase (degrees) plots revealing corner frequencies and roll-off slopes.']
     ]
   },
   {
@@ -217,16 +218,16 @@ export const ANALOG_MODULES = [
     summary: 'Ideal/practical op-amps, inverting, non-inverting, follower, summing, difference, integrator, differentiator, comparator, and Schmitt trigger.',
     simId: 'op_amp',
     topics: [
-      [137, 'Introduction to Op-Amps', 'op_amp', 'High-gain differential IC amplifier analyzed via virtual short (V+ ≈ V-) and zero input bias current assumptions.'],
-      [138, 'Inverting Amplifier', 'op_amp', 'Negative feedback forces inverting node to virtual ground, yielding closed-loop gain Av = -Rf/R1.'],
-      [139, 'Non-Inverting Amplifier', 'op_amp', 'Input applied to V+ yields in-phase gain Av = 1 + Rf/R1 with very high input impedance.'],
-      [140, 'Voltage Follower', 'op_amp', 'Unity-gain buffer (Av = +1) isolating high-impedance sensors from heavy loads.'],
-      [141, 'Summing Amplifier', 'op_amp', 'Weighted inverting summer computing Vout = -Rf(V1/R1 + V2/R2 + ...) for analog mixing and DACs.'],
-      [142, 'Difference Amplifier', 'op_amp', 'Subtracts two inputs while rejecting common-mode noise: Vout = (Rf/R1)(V2 - V1).'],
-      [143, 'Integrator', 'op_amp', 'Feedback capacitor produces Vout(t) = -(1/RC)∫Vin(t)dt, converting square waves into triangle ramps.'],
-      [144, 'Differentiator', 'op_amp', 'Input capacitor produces Vout(t) = -RC·dVin/dt, acting as an edge detector / high-pass slope meter.'],
-      [145, 'Comparator', 'op_amp', 'Open-loop op-amp snapping output to +Vsat or -Vsat when V+ crosses V-.'],
-      [146, 'Schmitt Trigger', 'op_amp', 'Positive-feedback comparator introducing hysteresis (UTP and LTP) to eliminate noisy threshold chatter.']
+      [138, 'Introduction to Op-Amps', 'op_amp', 'High-gain differential IC amplifier analyzed via virtual short (V+ ≈ V-) and zero input bias current assumptions.'],
+      [139, 'Inverting Amplifier', 'op_amp', 'Negative feedback forces inverting node to virtual ground, yielding closed-loop gain Av = -Rf/R1.'],
+      [140, 'Non-Inverting Amplifier', 'op_amp', 'Input applied to V+ yields in-phase gain Av = 1 + Rf/R1 with very high input impedance.'],
+      [141, 'Voltage Follower', 'op_amp', 'Unity-gain buffer (Av = +1) isolating high-impedance sensors from heavy loads.'],
+      [142, 'Summing Amplifier', 'op_amp', 'Weighted inverting summer computing Vout = -Rf(V1/R1 + V2/R2 + ...) for analog mixing and DACs.'],
+      [143, 'Difference Amplifier', 'op_amp', 'Subtracts two inputs while rejecting common-mode noise: Vout = (Rf/R1)(V2 - V1).'],
+      [144, 'Integrator', 'op_amp', 'Feedback capacitor produces Vout(t) = -(1/RC)∫Vin(t)dt, converting square waves into triangle ramps.'],
+      [145, 'Differentiator', 'op_amp', 'Input capacitor produces Vout(t) = -RC·dVin/dt, acting as an edge detector / high-pass slope meter.'],
+      [146, 'Comparator', 'op_amp', 'Open-loop op-amp snapping output to +Vsat or -Vsat when V+ crosses V-.'],
+      [147, 'Schmitt Trigger', 'op_amp', 'Positive-feedback comparator introducing hysteresis (UTP and LTP) to eliminate noisy threshold chatter.']
     ]
   },
   {
@@ -234,19 +235,19 @@ export const ANALOG_MODULES = [
     summary: 'Barkhausen oscillators, Wien Bridge, RC phase shift, LC oscillators, 555 timer multivibrators, feedback/power amplifiers, regulators, ADC, and DAC.',
     simId: 'oscillator_wien',
     topics: [
-      [147, 'Oscillators', 'oscillator_wien', 'Autonomous positive-feedback circuits converting DC supply into periodic AC waveforms satisfying Barkhausen criterion |Aβ| = 1, ∠Aβ = 0°.'],
-      [148, 'Wien Bridge Oscillator', 'oscillator_wien', 'Audio-band sine oscillator using lead-lag RC bridge (f0 = 1/(2πRC), β = 1/3, required gain A = 3).'],
-      [149, 'RC Phase Shift Oscillator', 'oscillator_wien', 'Three cascaded RC stages providing 180° phase shift at f0 = 1/(2πRC√6) paired with an inverting stage (|Av| ≥ 29).'],
-      [150, 'LC Oscillator', 'oscillator_wien', 'RF Colpitts/Hartley tank oscillators resonating at f0 = 1/(2π√(LC)) with high-Q spectral purity.'],
-      [151, '555 Timer', 'timer_555', 'Versatile precision timing IC integrating two comparators, an SR flip-flop, a 5 kΩ divider, and a discharge transistor.'],
-      [152, 'Astable Multivibrator', 'timer_555', 'Free-running 555 square-wave generator oscillating between 1/3 Vcc and 2/3 Vcc at f = 1.44/((R1+2R2)C).'],
-      [153, 'Monostable Multivibrator', 'timer_555', 'One-shot pulse stretcher triggered by a falling edge to emit a single clean pulse of width T = 1.1·R·C.'],
-      [154, 'Bistable Multivibrator', 'timer_555', 'Two-state latch/flip-flop holding output HIGH or LOW indefinitely until toggled by SET or RESET triggers.'],
-      [155, 'Feedback Amplifiers', 'op_amp', 'Negative feedback topologies (Voltage-Series, Voltage-Shunt, Current-Series, Current-Shunt) trading gain for bandwidth and linearity.'],
-      [156, 'Power Amplifiers', 'transistor_amplifier', 'Class A (25–50% max eff.), Class B (78.5% max eff.), and Class AB push-pull stages eliminating crossover distortion.'],
-      [157, 'Voltage Regulators', 'voltage_regulator_7805', 'Linear series pass regulators (LM7805/LM317) maintaining tight load and line regulation above dropout headroom.'],
-      [158, 'ADC Fundamentals', 'pwm_dac_adc', 'Sampling (Nyquist fs ≥ 2fmax), quantization (LSB = Vref/(2^N - 1)), SAR, and Flash analog-to-digital conversion.'],
-      [159, 'DAC Fundamentals', 'pwm_dac_adc', 'R-2R ladder and binary-weighted resistor networks reconstructing stepped analog voltages from N-bit digital codes.']
+      [148, 'Oscillators', 'oscillator_wien', 'Autonomous positive-feedback circuits converting DC supply into periodic AC waveforms satisfying Barkhausen criterion |Aβ| = 1, ∠Aβ = 0°.'],
+      [149, 'Wien Bridge Oscillator', 'oscillator_wien', 'Audio-band sine oscillator using lead-lag RC bridge (f0 = 1/(2πRC), β = 1/3, required gain A = 3).'],
+      [150, 'RC Phase Shift Oscillator', 'oscillator_wien', 'Three cascaded RC stages providing 180° phase shift at f0 = 1/(2πRC√6) paired with an inverting stage (|Av| ≥ 29).'],
+      [151, 'LC Oscillator', 'oscillator_wien', 'RF Colpitts/Hartley tank oscillators resonating at f0 = 1/(2π√(LC)) with high-Q spectral purity.'],
+      [152, '555 Timer', 'timer_555', 'Versatile precision timing IC integrating two comparators, an SR flip-flop, a 5 kΩ divider, and a discharge transistor.'],
+      [153, 'Astable Multivibrator', 'timer_555', 'Free-running 555 square-wave generator oscillating between 1/3 Vcc and 2/3 Vcc at f = 1.44/((R1+2R2)C).'],
+      [154, 'Monostable Multivibrator', 'timer_555', 'One-shot pulse stretcher triggered by a falling edge to emit a single clean pulse of width T = 1.1·R·C.'],
+      [155, 'Bistable Multivibrator', 'timer_555', 'Two-state latch/flip-flop holding output HIGH or LOW indefinitely until toggled by SET or RESET triggers.'],
+      [156, 'Feedback Amplifiers', 'op_amp', 'Negative feedback topologies (Voltage-Series, Voltage-Shunt, Current-Series, Current-Shunt) trading gain for bandwidth and linearity.'],
+      [157, 'Power Amplifiers', 'transistor_amplifier', 'Class A (25–50% max eff.), Class B (78.5% max eff.), and Class AB push-pull stages eliminating crossover distortion.'],
+      [158, 'Voltage Regulators', 'voltage_regulator_7805', 'Linear series pass regulators (LM7805/LM317) maintaining tight load and line regulation above dropout headroom.'],
+      [159, 'ADC Fundamentals', 'pwm_dac_adc', 'Sampling (Nyquist fs ≥ 2fmax), quantization (LSB = Vref/(2^N - 1)), SAR, and Flash analog-to-digital conversion.'],
+      [160, 'DAC Fundamentals', 'pwm_dac_adc', 'R-2R ladder and binary-weighted resistor networks reconstructing stepped analog voltages from N-bit digital codes.']
     ]
   }
 ];
@@ -279,6 +280,7 @@ function buildThreeTierAnalogContent(num, title, level, simId, summary) {
     series_resistors: { formula: 'Req = R1 + R2 + R3;  ΣV_k = Vs', sample: 'R1=1kΩ, R2=2.2kΩ, R3=3.3kΩ, Vs=9V → Req=6.5kΩ, I=1.385mA, V1=1.385V, V2=3.046V, V3=4.569V' },
     parallel_resistors: { formula: '1/Req = 1/R1 + 1/R2 + 1/R3;  IT = ΣI_k', sample: 'R1=1kΩ, R2=2.2kΩ, R3=3.3kΩ, Vs=9V → Req≈569Ω, I1=9mA, I2=4.091mA, I3=2.727mA, IT=15.818mA' },
     series_parallel_resistors: { formula: 'Req = R1 + (R2 || R3),  V2 = Vs·(R2||R3)/Req', sample: 'R1=1kΩ, R2=2.2kΩ, R3=3.3kΩ, Vs=9V → R2||R3=1.32kΩ, Req=2.32kΩ, IT=3.879mA, V_node2=5.121V' },
+    wheatstone_bridge: { formula: 'R1/R2 = R3/R4  ⇔  R4 = (R2×R3)/R1;   Vout = Vs × [R4/(R3+R4) − R2/(R1+R2)]', sample: 'Balanced: R1=500Ω, R2=1kΩ, R3=1.2kΩ → R4=2.4kΩ, Vout=0 V, Ig=0 A; Unbalanced (R1=R2=R3=1kΩ, R4=1.5kΩ, Vs=10V) → Vout=+1.000 V' },
     ac_vs_dc: { formula: 'V_DC = const (0 Hz),  v_AC(t) = Vp·sin(2πft),  Vrms = Vp/√2', sample: 'DC: 9.00 V constant; AC: Vp = 5.00 V @ 50 Hz → Vrms = 3.54 V, Vpp = 10.00 V, T = 20 ms' },
     rc_charging: { formula: 'τ = R·C,  Vc(t) = Vs(1 - e^(-t/τ))', sample: 'R=10kΩ, C=100µF, Vs=10V → τ=1.0s; at t=1s, Vc = 6.32 V; at t=5τ, Vc = 9.93 V' },
     rc_low_pass: { formula: 'fc = 1/(2πRC),  |H| = 1/√(1+(f/fc)²),  φ = -tan⁻¹(f/fc)', sample: 'R=1kΩ, C=100nF → fc = 1/(2π×1000×100nF) = 1.59 kHz; at f=fc, |H|=0.7071 (-3.01 dB), φ=-45°' },

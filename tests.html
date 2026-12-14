@@ -29,6 +29,9 @@
     import { PowerSupplySimulator } from './src/components/PowerSupply/PowerSupplySimulator.js';
     import { FilterLearningModule } from './src/pages/Filters/FilterLearningModule.js';
     import { GoogleDocsLibraryPage } from './src/pages/StudyMaterials/GoogleDocsLibraryPage.js';
+    import { VirtualElectronicsLabPage } from './src/pages/VirtualLab/VirtualElectronicsLabPage.js';
+    import { WheatstoneBridgeLab } from './src/components/WheatstoneBridge/WheatstoneBridgeLab.js';
+    import { KMapPage } from './src/pages/KMap/KMapPage.js';
 
     const report = runAllTests();
     const probe = document.getElementById('svg-probe');
@@ -97,6 +100,9 @@
     await checkPageMount('UI Page Mount: PowerSupplySimulator', createElement(PowerSupplySimulator, {}));
     await checkPageMount('UI Page Mount: FilterLearningModule', createElement(FilterLearningModule, {}));
     await checkPageMount('UI Page Mount: GoogleDocsLibraryPage', createElement(GoogleDocsLibraryPage, {}));
+    await checkPageMount('UI Page Mount: VirtualElectronicsLabPage', createElement(VirtualElectronicsLabPage, {}));
+    await checkPageMount('UI Page Mount: WheatstoneBridgeLab', createElement(WheatstoneBridgeLab, {}));
+    await checkPageMount('UI Page Mount: KMapPage', createElement(KMapPage, {}));
 
     document.getElementById('summary').textContent = `TEST_SUMMARY: ${report.passed}/${report.total} PASSED`;
     const ul = document.getElementById('details');

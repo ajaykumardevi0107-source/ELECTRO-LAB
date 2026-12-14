@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { html } from '../../utilities/reactHtml.js';
 import { HARDWARE_LABS } from '../../data/hardwareLab/hardwareExperiments.js';
 
-export function HardwareLabPage({ onLaunchSimulator }) {
+export function HardwareLabPage({ onLaunchSimulator, onLaunchVirtualLab }) {
   const [activeLab, setActiveLab] = useState(HARDWARE_LABS[0]);
 
   return html`
@@ -45,9 +45,16 @@ export function HardwareLabPage({ onLaunchSimulator }) {
               <span className="lab-badge badge-l2">${activeLab.category}</span>
               <h3 className="font-display font-bold text-xl mt-1" style=${{ color: 'var(--text-primary)' }}>${activeLab.title}</h3>
             </div>
-            <button onClick=${() => onLaunchSimulator()} className="lab-btn lab-btn-primary text-xs">
-              ⚡ Open Software Simulator
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button onClick=${() => onLaunchSimulator()} className="lab-btn lab-btn-primary text-xs">
+                ⚡ Open Software Simulator
+              </button>
+              ${onLaunchVirtualLab && html`
+                <button onClick=${onLaunchVirtualLab} className="lab-btn lab-btn-secondary text-xs">
+                  🔌 Open Breadboard Virtual Lab
+                </button>
+              `}
+            </div>
           </div>
 
           <!-- Software vs Physical Hardware Separation -->

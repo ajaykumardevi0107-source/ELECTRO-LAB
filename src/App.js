@@ -12,6 +12,7 @@ import { OscilloscopePage } from './pages/Oscilloscope/OscilloscopePage.js';
 import { KMapPage } from './pages/KMap/KMapPage.js';
 import { ComponentsPage } from './pages/Components/ComponentsPage.js';
 import { HardwareLabPage } from './pages/HardwareLab/HardwareLabPage.js';
+import { VirtualElectronicsLabPage } from './pages/VirtualLab/VirtualElectronicsLabPage.js';
 import { CalculationsPage } from './pages/Calculations/CalculationsPage.js';
 import { ExaminationPage, VivaPreparationPage } from './pages/Examination/ExaminationPage.js';
 import { ExperimentsPage, LearningProgressPage, SettingsPage } from './pages/Experiments/ExperimentsPage.js';
@@ -194,7 +195,9 @@ export function App() {
       case 'components':
         return html`<${ComponentsPage} />`;
       case 'hardware':
-        return html`<${HardwareLabPage} onLaunchSimulator=${() => handleLaunchSimulator(null)} />`;
+        return html`<${HardwareLabPage} onLaunchSimulator=${() => handleLaunchSimulator(null)} onLaunchVirtualLab=${() => setActivePage('virtual_lab')} />`;
+      case 'virtual_lab':
+        return html`<${VirtualElectronicsLabPage} />`;
       case 'calculations':
         return html`<${CalculationsPage} />`;
       case 'examination':

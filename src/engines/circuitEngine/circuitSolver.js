@@ -330,3 +330,343 @@ function gaussianElimination(A, b) {
   }
   return x;
 }
+
+/**
+ * Topology & electrical connectivity solver for DC LED circuits.
+ * Enforces Power ON/OFF, SPST switch OPEN/CLOSED, wire continuity, LED polarity,
+ * current-limiting resistor, and short-circuit fault detection.
+ */
+export function solveConnectedLedCircuit({
+  vSource = 9,
+  powerOn = true,
+  switchClosed = true,
+  wireConnected = true,
+  rSeries = 750,
+  ledVf = 2.0,
+  ledPolarity = 'forward',
+  faultMode = 'normal'
+} = {}) {
+  const vs = Number(vSource) || 0;
+  const r = Number(rSeries);
+  const vf = Number(ledVf) || 2.0;
+
+  if (faultMode === 'short_supply') {
+    if (!powerOn) {
+      return {
+        ok: false,
+        errors: ['SHORT CIRCUIT FAULT PRESENT: DC (+) is wired directly to GND (−). Turn OFF or remove short before powering ON.'],
+        warnings: [],
+        connectionStatus: 'SHORT_CIRCUIT',
+        powerOn: false,
+        switchClosed: Boolean(switchClosed),
+        wireConnected: Boolean(wireConnected),
+        ledOn: false,
+        ledGlow: 0,
+        iLed: 0,
+        vLed: 0,
+        vRes: 0,
+        pLed: 0,
+        pRes: 0
+      };
+    }
+    return {
+      ok: false,
+      errors: ['SHORT CIRCUIT DETECTED: DC supply (+) is directly shorted to GND (−)! Fault current exceeds safe limit; LED receives 0 V.'],
+      warnings: [],
+      connectionStatus: 'SHORT_CIRCUIT',
+      powerOn: true,
+      switchClosed: Boolean(switchClosed),
+      wireConnected: Boolean(wireConnected),
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: 0,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  if (!powerOn || vs <= 0) {
+    return {
+      ok: true,
+      errors: [],
+      warnings: ['DC Power Supply is switched OFF — circuit current is 0.00 mA and LED is OFF.'],
+      connectionStatus: 'POWER_OFF',
+      powerOn: false,
+      switchClosed: Boolean(switchClosed),
+      wireConnected: Boolean(wireConnected),
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: 0,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  if (!switchClosed) {
+    return {
+      ok: true,
+      errors: [],
+      warnings: ['Circuit Switch is OPEN — loop is broken, current = 0.00 mA, LED is OFF.'],
+      connectionStatus: 'SWITCH_OPEN',
+      powerOn: true,
+      switchClosed: false,
+      wireConnected: Boolean(wireConnected),
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: 0,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  if (!wireConnected || faultMode === 'open_wire') {
+    return {
+      ok: false,
+      errors: ['BROKEN WIRE / OPEN CIRCUIT: A connecting wire is disconnected, leaving a floating node with no return path to GND.'],
+      warnings: [],
+      connectionStatus: 'BROKEN_WIRE',
+      powerOn: true,
+      switchClosed: true,
+      wireConnected: false,
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: 0,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  if (ledPolarity === 'reverse') {
+    return {
+      ok: true,
+      errors: [],
+      warnings: [`REVERSE LED POLARITY: LED is connected backward (Cathode to +${vs}V, Anode to GND). Reverse-biased PN junction blocks current (I = 0 A).`],
+      connectionStatus: 'REVERSE_POLARITY',
+      powerOn: true,
+      switchClosed: true,
+      wireConnected: true,
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: -vs,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  if (!Number.isFinite(r) || r <= 0 || faultMode === 'short_resistor') {
+    const faultI = vs > vf ? (vs - vf) / 5 : 0;
+    return {
+      ok: false,
+      errors: [`SHORT-CIRCUITED RESISTOR (0 Ω): Without a current-limiting resistor, LED current spikes to ~${(faultI * 1000).toFixed(0)} mA, destroying the LED junction!`],
+      warnings: [],
+      connectionStatus: 'SHORT_CIRCUIT',
+      powerOn: true,
+      switchClosed: true,
+      wireConnected: true,
+      ledOn: false,
+      ledGlow: 0,
+      iLed: faultI,
+      vLed: vs > vf ? vf : vs,
+      vRes: 0,
+      pLed: faultI * vf,
+      pRes: 0
+    };
+  }
+
+  if (vs <= vf) {
+    return {
+      ok: true,
+      errors: [],
+      warnings: [`Supply (${vs.toFixed(2)} V) ≤ LED forward voltage (${vf.toFixed(2)} V): LED cannot forward-bias.`],
+      connectionStatus: 'BELOW_VF',
+      powerOn: true,
+      switchClosed: true,
+      wireConnected: true,
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: vs,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  const mna = solveLinearMNA({
+    numNodes: 1,
+    voltageSources: [{ name: 'Veff', p: 1, n: 0, value: vs - vf }],
+    resistors: [{ name: 'R_limit', n1: 1, n2: 0, value: r }]
+  });
+  if (!mna.ok) {
+    return {
+      ok: false,
+      errors: mna.errors,
+      warnings: [],
+      connectionStatus: 'INVALID_NETLIST',
+      powerOn: true,
+      switchClosed: true,
+      wireConnected: true,
+      ledOn: false,
+      ledGlow: 0,
+      iLed: 0,
+      vLed: 0,
+      vRes: 0,
+      pLed: 0,
+      pRes: 0
+    };
+  }
+
+  const iLed = mna.branchCurrents.R_limit.current;
+  const vRes = mna.branchCurrents.R_limit.voltageDrop;
+  const pRes = mna.branchCurrents.R_limit.power;
+  const pLed = iLed * vf;
+  const ledOn = iLed > 1e-5;
+  const ledGlow = ledOn ? Math.min(1, Math.max(0.08, iLed / 0.02)) : 0;
+  const warnings = [];
+  let connectionStatus = 'CLOSED_VALID';
+  if (iLed > 0.025) {
+    warnings.push(`High LED current (${(iLed * 1000).toFixed(2)} mA)! Standard 5mm LEDs are rated for ≤ 20–30 mA. Increase R.`);
+    connectionStatus = 'OVERCURRENT';
+  }
+
+  return {
+    ok: true,
+    errors: [],
+    warnings,
+    connectionStatus,
+    powerOn: true,
+    switchClosed: true,
+    wireConnected: true,
+    ledOn,
+    ledGlow,
+    iLed,
+    vLed: vf,
+    vRes,
+    pLed,
+    pRes
+  };
+}
+
+/**
+ * Exact Wheatstone Bridge solver using both open-circuit bridge equations
+ * and full 3-node MNA with Galvanometer coil resistance Rg.
+ * R1: upper-left (Node 1 -> Node 2)
+ * R2: lower-left (Node 2 -> GND)
+ * R3: upper-right (Node 1 -> Node 3)
+ * R4: lower-right (Node 3 -> GND)
+ * Galvanometer Rg: Node 3 (D) -> Node 2 (B)
+ */
+export function solveWheatstoneBridge({
+  vSource = 10,
+  powerOn = true,
+  r1 = 1000,
+  r2 = 1000,
+  r3 = 1000,
+  r4 = 1000,
+  rg = 100
+} = {}) {
+  const vs = Number(vSource) || 0;
+  const R1 = Number(r1), R2 = Number(r2), R3 = Number(r3), R4 = Number(r4), Rg = Math.max(1, Number(rg) || 100);
+  if ([R1, R2, R3, R4].some((x) => !Number.isFinite(x) || x <= 0)) {
+    return {
+      ok: false,
+      errors: ['All four bridge resistances (R1, R2, R3, R4) must be positive (> 0 Ω).'],
+      powerOn: Boolean(powerOn),
+      balanced: false,
+      status: 'INVALID',
+      vB: 0, vD: 0, vOut: 0, iGalv: 0, iTotal: 0,
+      r4Balanced: 0, deflectionDir: 'NONE', deflectionNorm: 0
+    };
+  }
+
+  const r4Balanced = (R2 * R3) / R1;
+  const ratioLeft = R1 / R2;
+  const ratioRight = R3 / R4;
+
+  if (!powerOn || vs <= 0) {
+    return {
+      ok: true,
+      errors: [],
+      powerOn: false,
+      balanced: false,
+      status: 'POWER_OFF',
+      vB: 0,
+      vD: 0,
+      vOut: 0,
+      iGalv: 0,
+      iTotal: 0,
+      r4Balanced,
+      ratioLeft,
+      ratioRight,
+      deflectionDir: 'ZERO (POWER OFF)',
+      deflectionNorm: 0
+    };
+  }
+
+  // Open-circuit Thevenin bridge output: Vout = Vs * [R4/(R3+R4) - R2/(R1+R2)]
+  const vBOpen = vs * (R2 / (R1 + R2));
+  const vDOpen = vs * (R4 / (R3 + R4));
+  const vOutRaw = vs * (R4 / (R3 + R4) - R2 / (R1 + R2));
+  const isBalanced = Math.abs(R1 * R4 - R2 * R3) <= 1e-6 * Math.max(1, R1 * R4);
+
+  const mna = solveLinearMNA({
+    numNodes: 3,
+    voltageSources: [{ name: 'Vs', p: 1, n: 0, value: vs }],
+    resistors: [
+      { name: 'R1', n1: 1, n2: 2, value: R1 },
+      { name: 'R2', n1: 2, n2: 0, value: R2 },
+      { name: 'R3', n1: 1, n2: 3, value: R3 },
+      { name: 'R4', n1: 3, n2: 0, value: R4 },
+      { name: 'Rg', n1: 3, n2: 2, value: Rg }
+    ]
+  });
+
+  if (!mna.ok) {
+    return {
+      ok: false,
+      errors: mna.errors,
+      powerOn: true,
+      balanced: false,
+      status: 'ERROR',
+      vB: 0, vD: 0, vOut: 0, iGalv: 0, iTotal: 0,
+      r4Balanced, ratioLeft, ratioRight, deflectionDir: 'NONE', deflectionNorm: 0
+    };
+  }
+
+  const vOut = isBalanced ? 0 : vOutRaw;
+  const iGalv = isBalanced ? 0 : mna.branchCurrents.Rg.current;
+  const iTotal = mna.sourceCurrents.Vs;
+  const deflectionDir = isBalanced ? 'ZERO (NULL)' : (iGalv > 0 ? 'RIGHT (+)' : 'LEFT (−)');
+  const deflectionNorm = isBalanced ? 0 : Math.max(-1, Math.min(1, iGalv / 0.005));
+
+  return {
+    ok: true,
+    errors: [],
+    powerOn: true,
+    balanced: isBalanced,
+    status: isBalanced ? 'BALANCED BRIDGE' : 'UNBALANCED BRIDGE',
+    vB: isBalanced ? vBOpen : mna.nodeVoltages[2],
+    vD: isBalanced ? vDOpen : mna.nodeVoltages[3],
+    vBOpen,
+    vDOpen,
+    vOut,
+    iGalv,
+    iTotal,
+    r4Balanced,
+    ratioLeft,
+    ratioRight,
+    deflectionDir,
+    deflectionNorm,
+    branchCurrents: mna.branchCurrents
+  };
+}

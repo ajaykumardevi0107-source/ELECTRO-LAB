@@ -120,6 +120,23 @@ function renderGateSymbol(g, label = '', accent = null) {
   `;
 }
 
+function LedOut(x, y, name, val) {
+  return html`
+    <g>
+      <circle cx=${x} cy=${y} r="12"
+              fill=${val ? '#10b981' : '#1e293b'}
+              stroke=${val ? '#34d399' : '#64748b'} strokeWidth="2.2"
+              className=${val ? 'led-glow-green' : ''} />
+      <text x=${x} y=${y + 3.5} textAnchor="middle" fill=${val ? '#050914' : '#94a3b8'} fontSize="10" fontWeight="bold">
+        ${val ? 1 : 0}
+      </text>
+      <text x=${x + 18} y=${y + 4} fill=${val ? '#34d399' : '#94a3b8'} fontSize="11" fontWeight="bold">
+        ${name}=${val ? 1 : 0}
+      </text>
+    </g>
+  `;
+}
+
 export function DigitalSchematic({ circuitId, inputs = {}, outputs = {}, internals = {}, seqState = {}, onToggleInput }) {
   const wireCol = (bit) => (bit ? '#22d3ee' : '#475569');
   const wireCls = (bit) => (bit ? 'animate-current-flow' : '');
@@ -130,21 +147,6 @@ export function DigitalSchematic({ circuitId, inputs = {}, outputs = {}, interna
             fill=${val ? 'rgba(6,182,212,0.22)' : 'rgba(30,41,59,0.92)'}
             stroke=${val ? '#22d3ee' : '#64748b'} strokeWidth="2" />
       <text x=${x + 26} y=${y + 4} textAnchor="middle" fill=${val ? '#22d3ee' : '#cbd5e1'} fontSize="11" fontWeight="bold">
-        ${name}=${val ? 1 : 0}
-      </text>
-    </g>
-  `;
-
-  const LedOut = (x, y, name, val) => html`
-    <g>
-      <circle cx=${x} cy=${y} r="12"
-              fill=${val ? '#10b981' : '#1e293b'}
-              stroke=${val ? '#34d399' : '#64748b'} strokeWidth="2.2"
-              className=${val ? 'led-glow-green' : ''} />
-      <text x=${x} y=${y + 3.5} textAnchor="middle" fill=${val ? '#050914' : '#94a3b8'} fontSize="10" fontWeight="bold">
-        ${val ? 1 : 0}
-      </text>
-      <text x=${x + 18} y=${y + 4} fill=${val ? '#34d399' : '#94a3b8'} fontSize="11" fontWeight="bold">
         ${name}=${val ? 1 : 0}
       </text>
     </g>
@@ -535,21 +537,30 @@ export function DigitalSchematic({ circuitId, inputs = {}, outputs = {}, interna
     `;
   }
 
-  // 8. Combinational MSI Block (MUX, DEMUX, ENCODER, DECODER)
+  // 8. Combinational MSI Block (MUX, DEMUX, ENCODER, DECODER, 4-BIT COMPARATOR)
   const inKeys = Object.keys(inputs);
   const outKeys = Object.keys(outputs);
-  const msiTag = circuitId.includes('MUX') && !circuitId.includes('DEMUX')
-    ? `Selected I${(inputs.S1 ? 2 : 0) + (inputs.S0 ? 1 : 0)}`
-    : circuitId.includes('DEMUX')
-      ? `Routed to Y${(inputs.S1 ? 2 : 0) + (inputs.S0 ? 1 : 0)}`
-      : circuitId.includes('DECODER')
-        ? `Active Y${(inputs.A1 ? 2 : 0) + (inputs.A0 ? 1 : 0)}`
-        : 'MSI Combinational Array';
+  const svgH = Math.max(220, Math.max(inKeys.length, outKeys.length) * 30 + 38);
+  const msiTag = circuitId === 'MUX_2_1'
+    ? `Selected D${inputs.S ? 1 : 0}`
+    : circuitId.includes('MUX') && !circuitId.includes('DEMUX')
+      ? `Selected D${(inputs.S1 ? 2 : 0) + (inputs.S0 ? 1 : 0)}`
+      : circuitId === 'DEMUX_1_2'
+        ? `Routed to Y${inputs.S ? 1 : 0}`
+        : circuitId.includes('DEMUX')
+          ? `Routed to Y${(inputs.S1 ? 2 : 0) + (inputs.S0 ? 1 : 0)}`
+          : circuitId === 'DECODER_3_8'
+            ? `Active Y${(inputs.A2 ? 4 : 0) + (inputs.A1 ? 2 : 0) + (inputs.A0 ? 1 : 0)}`
+            : circuitId.includes('DECODER')
+              ? `Active Y${(inputs.A1 ? 2 : 0) + (inputs.A0 ? 1 : 0)}`
+              : circuitId === 'COMPARATOR_4BIT'
+                ? `A=${internals.valA ?? 0} vs B=${internals.valB ?? 0}`
+                : 'MSI Combinational Array';
 
   return html`
-    <svg viewBox="0 0 540 210" className="w-full h-auto svg-schematic rounded-lg" style=${{ background: '#050914', border: '1px solid rgba(56,189,248,0.16)' }}>
+    <svg viewBox=${`0 0 560 ${svgH}`} className="w-full h-auto svg-schematic rounded-lg" style=${{ background: '#050914', border: '1px solid rgba(56,189,248,0.16)' }}>
       ${inKeys.map((k, idx) => {
-        const y = 26 + idx * Math.min(29, 158 / Math.max(1, inKeys.length));
+        const y = 26 + idx * ((svgH - 42) / Math.max(1, inKeys.length));
         const val = inputs[k] ? 1 : 0;
         return html`
           <g key=${k}>
@@ -559,20 +570,174 @@ export function DigitalSchematic({ circuitId, inputs = {}, outputs = {}, interna
         `;
       })}
 
-      <rect x="205" y="22" width="140" height="162" rx="12" fill="rgba(6,182,212,0.12)" stroke="#22d3ee" strokeWidth="2.4" />
-      <text x="275" y="96" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="bold">${circuitId.replace(/_/g, ' ')}</text>
-      <text x="275" y="118" textAnchor="middle" fill="#34d399" fontSize="10">${msiTag}</text>
+      <rect x="205" y="18" width="150" height=${svgH - 36} rx="12" fill="rgba(6,182,212,0.12)" stroke="#22d3ee" strokeWidth="2.4" />
+      <text x="280" y=${svgH / 2 - 6} textAnchor="middle" fill="#e2e8f0" fontSize="12.5" fontWeight="bold">${circuitId.replace(/_/g, ' ')}</text>
+      <text x="280" y=${svgH / 2 + 14} textAnchor="middle" fill="#34d399" fontSize="10">${msiTag}</text>
 
       ${outKeys.map((k, idx) => {
-        const y = 55 + idx * Math.min(36, 130 / Math.max(1, outKeys.length));
+        const y = 30 + idx * ((svgH - 48) / Math.max(1, outKeys.length));
         const val = outputs[k] ? 1 : 0;
         return html`
           <g key=${k}>
-            <line x1="345" y1=${y} x2="450" y2=${y} stroke=${wireCol(val)} strokeWidth="2.5" className=${wireCls(val)} />
-            ${LedOut(464, y, k, val)}
+            <line x1="355" y1=${y} x2="460" y2=${y} stroke=${wireCol(val)} strokeWidth="2.4" className=${wireCls(val)} />
+            ${LedOut(474, y, k, val)}
           </g>
         `;
       })}
+    </svg>
+  `;
+}
+
+/**
+ * Renders an interactive, IEEE-symbol multi-level digital logic circuit generated from a K-Map.
+ */
+export function GeneratedLogicCircuitSVG({ netlist, evalResult, inputValues = {}, onToggleInput }) {
+  if (!netlist) return null;
+  const signals = evalResult?.signals || {};
+  const outVal = evalResult?.output ? 1 : 0;
+  const wireCol = (b) => (b ? '#22d3ee' : '#475569');
+  const wireCls = (b) => (b ? 'animate-current-flow' : '');
+
+  if (netlist.isConstant) {
+    const cVal = netlist.constantValue ? 1 : 0;
+    return html`
+      <svg viewBox="0 0 560 150" className="w-full h-auto svg-schematic rounded-lg" style=${{ background: '#050914', border: '1px solid rgba(56,189,248,0.16)' }}>
+        <text x="24" y="24" fill="#a78bfa" fontSize="11" fontWeight="bold">Constant Logic Realization: F = ${cVal}</text>
+        ${netlist.vars.map((v, idx) => {
+          const y = 46 + idx * 24;
+          const val = inputValues[v] ? 1 : 0;
+          return html`
+            <g key=${v} className="circuit-node-interactive" onClick=${() => onToggleInput && onToggleInput(v)}>
+              <rect x="20" y=${y - 10} width="52" height="20" rx="5" fill=${val ? 'rgba(6,182,212,0.2)' : '#1e293b'} stroke=${wireCol(val)} strokeWidth="1.6" />
+              <text x="46" y=${y + 4} textAnchor="middle" fill=${wireCol(val)} fontSize="10" fontWeight="bold">${v}=${val}</text>
+            </g>
+          `;
+        })}
+        <line x1="180" y1="75" x2="430" y2="75" stroke=${wireCol(cVal)} strokeWidth="2.5" className=${wireCls(cVal)} />
+        <rect x="145" y="60" width="90" height="30" rx="6" fill="rgba(16,185,129,0.15)" stroke=${cVal ? '#10b981' : '#64748b'} strokeWidth="2" />
+        <text x="190" y="79" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="bold">${cVal ? 'VCC (1)' : 'GND (0)'}</text>
+        <circle cx="450" cy="75" r="14" fill=${cVal ? '#10b981' : '#1e293b'} stroke=${cVal ? '#34d399' : '#64748b'} strokeWidth="2.2" className=${cVal ? 'led-glow-green' : ''} />
+        <text x="450" y="79" textAnchor="middle" fill=${cVal ? '#050914' : '#94a3b8'} fontSize="11" fontWeight="bold">${cVal}</text>
+        <text x="472" y="79" fill=${cVal ? '#34d399' : '#94a3b8'} fontSize="12" fontWeight="bold">F=${cVal}</text>
+      </svg>
+    `;
+  }
+
+  const vars = netlist.vars;
+  const invs = netlist.invertersNeeded || [];
+  const gates = netlist.stage1Gates || [];
+  const busCount = vars.length + invs.length;
+  const gateSpacing = 62;
+  const svgH = Math.max(220, Math.max(gates.length * gateSpacing + 56, vars.length * 46 + 48));
+  const svgW = 680;
+  const busStartX = 115;
+  const busStep = 22;
+  const busXMap = {};
+  let bIdx = 0;
+  vars.forEach((v) => { busXMap[v] = busStartX + (bIdx++) * busStep; });
+  invs.forEach((v) => { busXMap[`${v}'`] = busStartX + (bIdx++) * busStep; });
+
+  const s1X = Math.max(300, busStartX + busCount * busStep + 55);
+  const s2X = 505;
+  const s2Cy = svgH / 2;
+
+  // Map stage2 gate geometry (handle single-gate bypass/NOT cleanly)
+  const s2Type = netlist.stage2Gate.type === 'BUF' ? 'OR' : netlist.stage2Gate.type;
+  const s2Geo = getGateGeometry(s2Type, s2X, s2Cy, 0.85);
+
+  return html`
+    <svg viewBox=${`0 0 ${svgW} ${svgH}`} className="w-full h-auto svg-schematic rounded-lg" style=${{ background: '#050914', border: '1px solid rgba(56,189,248,0.18)' }}>
+      <text x="16" y="18" fill="#a78bfa" fontSize="10" fontWeight="bold">
+        GENERATED ${netlist.realizationMode} DIGITAL CIRCUIT — F(${vars.join(',')}) = ${netlist.expression}
+      </text>
+
+      <!-- Input Switches & Vertical Bus Rails -->
+      ${vars.map((v, idx) => {
+        const y = 44 + idx * 42;
+        const val = signals[v] ? 1 : 0;
+        const bx = busXMap[v];
+        const hasInv = invs.includes(v);
+        const invBx = hasInv ? busXMap[`${v}'`] : null;
+        const invVal = val ^ 1;
+        const nGeo = hasInv ? getGateGeometry('NOT', bx + 8, y + 16, 0.34) : null;
+        return html`
+          <g key=${v}>
+            <g className="circuit-node-interactive" onClick=${() => onToggleInput && onToggleInput(v)}>
+              <rect x="14" y=${y - 12} width="54" height="24" rx="6"
+                    fill=${val ? 'rgba(6,182,212,0.22)' : 'rgba(30,41,59,0.92)'}
+                    stroke=${val ? '#22d3ee' : '#64748b'} strokeWidth="1.8" />
+              <text x="41" y=${y + 4} textAnchor="middle" fill=${val ? '#22d3ee' : '#cbd5e1'} fontSize="11" fontWeight="bold">${v}=${val}</text>
+            </g>
+            <line x1="68" y1=${y} x2=${bx} y2=${y} stroke=${wireCol(val)} strokeWidth="2" className=${wireCls(val)} />
+            <circle cx=${bx} cy=${y} r="2.6" fill=${wireCol(val)} />
+            <line x1=${bx} y1=${y} x2=${bx} y2=${svgH - 18} stroke=${wireCol(val)} strokeWidth="1.4" strokeOpacity="0.65" />
+            <text x=${bx} y=${svgH - 7} textAnchor="middle" fill=${wireCol(val)} fontSize="8.5">${v}</text>
+
+            ${hasInv && html`
+              <g>
+                <path d=${`M ${bx} ${y + 16} L ${nGeo.inX} ${nGeo.inTopY}`} fill="none" stroke=${wireCol(val)} strokeWidth="1.5" />
+                ${renderGateSymbol(nGeo, '')}
+                <line x1=${nGeo.outX} y1=${nGeo.outY} x2=${invBx} y2=${nGeo.outY} stroke=${wireCol(invVal)} strokeWidth="1.5" />
+                <circle cx=${invBx} cy=${nGeo.outY} r="2.4" fill=${wireCol(invVal)} />
+                <line x1=${invBx} y1=${nGeo.outY} x2=${invBx} y2=${svgH - 18} stroke=${wireCol(invVal)} strokeWidth="1.4" strokeOpacity="0.65" />
+                <text x=${invBx} y=${svgH - 7} textAnchor="middle" fill=${wireCol(invVal)} fontSize="8.5">${v}'</text>
+              </g>
+            `}
+          </g>
+        `;
+      })}
+
+      <!-- Stage 1 Gates -->
+      ${gates.map((g, gi) => {
+        const cy = 46 + gi * gateSpacing;
+        const outBit = signals[g.id] ? 1 : 0;
+        const drawType = g.type === 'BUF' ? 'AND' : g.type;
+        const gGeo = getGateGeometry(drawType, s1X, cy, 0.65);
+        const s2TargetY = gates.length === 1
+          ? s2Geo.inTopY
+          : s2Cy - 18 + (gi / Math.max(1, gates.length - 1)) * 36;
+
+        return html`
+          <g key=${g.id}>
+            ${g.inputs.map((inpName, ii) => {
+              const bx = busXMap[inpName];
+              const bit = signals[inpName] ? 1 : 0;
+              const pinY = g.inputs.length === 1
+                ? cy
+                : (cy - 12 + (ii / Math.max(1, g.inputs.length - 1)) * 24);
+              return html`
+                <g key=${inpName + ii}>
+                  <circle cx=${bx} cy=${pinY} r="2.5" fill=${wireCol(bit)} />
+                  <line x1=${bx} y1=${pinY} x2=${gGeo.inX} y2=${pinY} stroke=${wireCol(bit)} strokeWidth="1.7" className=${wireCls(bit)} />
+                </g>
+              `;
+            })}
+            ${g.type === 'BUF'
+              ? html`
+                  <rect x=${s1X} y=${cy - 12} width="54" height="24" rx="5" fill="rgba(6,182,212,0.14)" stroke=${wireCol(outBit)} strokeWidth="1.8" />
+                  <text x=${s1X + 27} y=${cy + 4} textAnchor="middle" fill="#e2e8f0" fontSize="9.5" fontWeight="bold">${g.term}</text>
+                `
+              : renderGateSymbol(gGeo, g.type)}
+            <path d=${`M ${g.type === 'BUF' ? s1X + 54 : gGeo.outX} ${cy} L ${s2X - 28} ${cy} L ${s2X - 28} ${s2TargetY} L ${netlist.stage2Gate.type === 'BUF' ? s2X : s2Geo.inX} ${s2TargetY}`}
+                  fill="none" stroke=${wireCol(outBit)} strokeWidth="2" className=${wireCls(outBit)} />
+          </g>
+        `;
+      })}
+
+      <!-- Stage 2 Output Gate -->
+      ${netlist.stage2Gate.type === 'BUF'
+        ? html`
+            <line x1=${s2X} y1=${s2Cy} x2="605" y2=${s2Cy} stroke=${wireCol(outVal)} strokeWidth="2.4" className=${wireCls(outVal)} />
+          `
+        : html`
+            <g>
+              ${renderGateSymbol(s2Geo, netlist.stage2Gate.type)}
+              <line x1=${s2Geo.outX} y1=${s2Geo.outY} x2="605" y2=${s2Geo.outY} stroke=${wireCol(outVal)} strokeWidth="2.5" className=${wireCls(outVal)} />
+            </g>
+          `}
+
+      <!-- Output LED F -->
+      ${LedOut(620, netlist.stage2Gate.type === 'BUF' ? s2Cy : s2Geo.outY, 'F', outVal)}
     </svg>
   `;
 }

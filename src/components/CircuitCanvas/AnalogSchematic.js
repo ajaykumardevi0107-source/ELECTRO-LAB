@@ -15,7 +15,7 @@ export const COMPONENT_EXPLANATIONS = {
   load: 'Load element RL absorbing output power across Vout and GND.'
 };
 
-export function AnalogSchematic({ circuitId, params = {}, simResult = {}, running = true, onSelectComponent }) {
+export function AnalogSchematic({ circuitId, params = {}, simResult = {}, running = true, onSelectComponent, onToggleParam }) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState(null);
@@ -146,15 +146,45 @@ export function AnalogSchematic({ circuitId, params = {}, simResult = {}, runnin
     `;
   };
 
-  const LedV = (x, y, label, lit = true, onClick) => html`
-    <g className="circuit-node-interactive" onClick=${onClick}>
-      <circle cx=${x} cy=${y} r="14" fill=${lit ? 'rgba(244,63,94,0.28)' : 'rgba(100,116,139,0.16)'}
-              stroke=${lit ? '#f43f5e' : '#64748b'} strokeWidth="2" className=${lit ? 'led-glow-red' : ''} />
-      <polygon points="${x - 7},${y - 6} ${x + 7},${y - 6} ${x},${y + 6}" fill=${lit ? '#f43f5e' : 'none'} stroke=${lit ? '#fda4af' : '#64748b'} strokeWidth="1.8" />
-      <line x1=${x - 8} y1=${y + 7} x2=${x + 8} y2=${y + 7} stroke=${lit ? '#fda4af' : '#64748b'} strokeWidth="2.2" />
-      <text x=${x - 18} y=${y - 5} fill="#94a3b8" fontSize="8">A(+)</text>
-      <text x=${x - 18} y=${y + 11} fill="#94a3b8" fontSize="8">K(−)</text>
-      <text x=${x + 18} y=${y + 4} fill=${lit ? '#fda4af' : '#94a3b8'} fontSize="10" fontWeight="bold">${label}</text>
+  const LedV = (x, y, label, lit = false, onClick, opts = {}) => {
+    const glow = lit ? Math.max(0.25, Math.min(1, opts.glow ?? 0.85)) : 0;
+    const rev = Boolean(opts.reversed);
+    const colorMap = {
+      Red: { stroke: '#f43f5e', light: '#fda4af', rgb: '244,63,94' },
+      Amber: { stroke: '#f59e0b', light: '#fcd34d', rgb: '245,158,11' },
+      Green: { stroke: '#10b981', light: '#6ee7b7', rgb: '16,185,129' },
+      Blue: { stroke: '#38bdf8', light: '#bae6fd', rgb: '56,189,248' }
+    };
+    const pal = colorMap[opts.color || 'Red'] || colorMap.Red;
+    const polyPts = rev
+      ? `${x - 7},${y + 6} ${x + 7},${y + 6} ${x},${y - 6}`
+      : `${x - 7},${y - 6} ${x + 7},${y - 6} ${x},${y + 6}`;
+    const barY = rev ? y - 7 : y + 7;
+    return html`
+      <g className="circuit-node-interactive" onClick=${onClick}>
+        <circle cx=${x} cy=${y} r=${lit ? 14 + glow * 4 : 14}
+                fill=${lit ? `rgba(${pal.rgb},${0.18 + glow * 0.28})` : 'rgba(100,116,139,0.14)'}
+                stroke=${lit ? pal.stroke : '#64748b'} strokeWidth="2"
+                style=${lit ? { filter: `drop-shadow(0 0 ${Math.round(6 + glow * 10)}px rgba(${pal.rgb},0.85))` } : {}} />
+        <polygon points=${polyPts} fill=${lit ? pal.stroke : 'none'} stroke=${lit ? pal.light : '#64748b'} strokeWidth="1.8" />
+        <line x1=${x - 8} y1=${barY} x2=${x + 8} y2=${barY} stroke=${lit ? pal.light : '#64748b'} strokeWidth="2.2" />
+        <text x=${x - 19} y=${rev ? y + 11 : y - 5} fill="#94a3b8" fontSize="8">A(+)</text>
+        <text x=${x - 19} y=${rev ? y - 5 : y + 11} fill="#94a3b8" fontSize="8">K(−)</text>
+        <text x=${x + 18} y=${y + 4} fill=${lit ? pal.light : '#94a3b8'} fontSize="10" fontWeight="bold">${label}</text>
+      </g>
+    `;
+  };
+
+  const SwitchH = (x, y, closed = true, onClick) => html`
+    <g className="circuit-node-interactive" onClick=${(e) => { e.stopPropagation(); if (onClick) onClick(); }}>
+      <rect x=${x - 22} y=${y - 18} width="44" height="32" fill="transparent" />
+      <rect x=${x - 18} y=${y - 5} width="36" height="10" fill="#050914" />
+      <circle cx=${x - 14} cy=${y} r="3" fill=${closed ? '#10b981' : '#f59e0b'} />
+      <circle cx=${x + 14} cy=${y} r="3" fill=${closed ? '#10b981' : '#f59e0b'} />
+      <line x1=${x - 14} y1=${y} x2=${x + 14} y2=${closed ? y : y - 13} stroke=${closed ? '#34d399' : '#fbbf24'} strokeWidth="2.6" strokeLinecap="round" />
+      <text x=${x} y=${y - 18} textAnchor="middle" fill=${closed ? '#34d399' : '#fbbf24'} fontSize="8.5" fontWeight="bold">
+        SW: ${closed ? 'CLOSED' : 'OPEN'}
+      </text>
     </g>
   `;
 
@@ -275,27 +305,38 @@ export function AnalogSchematic({ circuitId, params = {}, simResult = {}, runnin
     // 4. Parallel LED Lab (Config A vs Config B)
     if (circuitId === 'parallel_led') {
       const isA = params.configMode === 'A';
-      const lit = (params.vSource || 9) > (params.ledVf || 2);
+      const powerOn = params.powerOn !== false;
+      const swClosed = params.switchClosed !== false;
+      const wireOk = params.wireConnected !== false;
+      const rev = params.ledPolarity === 'reverse';
+      const ledStates = simResult.ledStates || [false, false, false];
       return html`
         <g>
-          <path d="M 65 85 L 65 48 L 430 48 M 65 125 L 65 165 L 430 165" fill="none" stroke=${wireColor} strokeWidth="2.2" className=${flowCls} />
-          ${SourceCircle(65, 105, `Vs ${params.vSource || 9}V`, false, pick('source', 'DC Supply'))}
-          ${isA ? ResistorH(130, 48, `R_sh ${params.rBranch}Ω`, pick('resistor', 'Shared Resistor (Not Recommended)')) : null}
-          ${[210, 320, 430].map((x, idx) => html`
-            <g key=${x}>
-              <line x1=${x} y1="48" x2=${x} y2="165" stroke=${wireColor} strokeWidth="1.8" />
-              ${!isA ? ResistorV(x, 76, `R${idx + 1} ${params.rBranch}Ω`, pick('resistor', `Branch ${idx + 1} Resistor`)) : null}
-              ${LedV(x, isA ? 106 : 132, `LED${idx + 1}`, lit, pick('led', `LED ${idx + 1}`))}
-            </g>
-          `)}
-          ${Ground(210, 165)}
+          <path d="M 65 85 L 65 48 L 105 48 M 140 48 L 430 48 M 65 125 L 65 165 L 430 165" fill="none" stroke=${wireOk ? wireColor : '#ef4444'} strokeWidth="2.2" className=${flowCls} strokeDasharray=${wireOk ? '' : '4 4'} />
+          ${SourceCircle(65, 105, `${powerOn ? `${params.vSource || 9}V ON` : 'OFF'}`, false, pick('source', 'DC Supply'))}
+          ${SwitchH(122, 48, swClosed, onToggleParam ? () => onToggleParam('switchClosed') : null)}
+          ${isA ? ResistorH(172, 48, `R_sh ${params.rBranch}Ω`, pick('resistor', 'Shared Resistor (Not Recommended)')) : null}
+          ${[225, 325, 430].map((x, idx) => {
+            const branchLit = running && simResult.ok && (simResult.flowRate || 0) > 0 && Boolean(ledStates[idx]);
+            return html`
+              <g key=${x}>
+                <line x1=${x} y1="48" x2=${x} y2="165" stroke=${wireColor} strokeWidth="1.8" />
+                ${!isA ? ResistorV(x, 76, `R${idx + 1} ${params.rBranch}Ω`, pick('resistor', `Branch ${idx + 1} Resistor`)) : null}
+                ${LedV(x, isA ? 106 : 132, `LED${idx + 1}`, branchLit, pick('led', `LED ${idx + 1}`), { glow: simResult.ledGlow, reversed: rev })}
+              </g>
+            `;
+          })}
+          ${Ground(225, 165)}
         </g>
       `;
     }
 
     // 5. Series-Parallel LED Array
     if (circuitId === 'series_parallel_led') {
-      const lit = simResult.ok;
+      const lit = running && simResult.ok && (simResult.flowRate || 0) > 0 && (simResult.ledGlow || 0) > 0;
+      const rev = params.ledPolarity === 'reverse';
+      const swClosed = params.switchClosed !== false;
+      const powerOn = params.powerOn !== false;
       const topoMap = { '2s1p': { s: 2, p: 1 }, '3s1p': { s: 3, p: 1 }, '1s2p': { s: 1, p: 2 }, '1s3p': { s: 1, p: 3 }, '2s2p': { s: 2, p: 2 }, '3s2p': { s: 3, p: 2 } };
       const cfg = topoMap[params.topology] || { s: 2, p: 2 };
       const branchXs = cfg.p === 1 ? [250] : cfg.p === 2 ? [205, 365] : [185, 295, 405];
@@ -304,13 +345,14 @@ export function AnalogSchematic({ circuitId, params = {}, simResult = {}, runnin
       const ledYs = cfg.s === 1 ? [126] : cfg.s === 2 ? [112, 146] : [96, 126, 156];
       return html`
         <g>
-          <path d="M 65 85 L 65 30 L ${maxX} 30 M 65 125 L 65 178 L ${maxX} 178" fill="none" stroke=${wireColor} strokeWidth="2.2" className=${flowCls} />
-          ${SourceCircle(65, 105, `Vs ${params.vSource || 9}V`, false, pick('source', 'DC Supply'))}
+          <path d="M 65 85 L 65 30 L 105 30 M 142 30 L ${maxX} 30 M 65 125 L 65 178 L ${maxX} 178" fill="none" stroke=${wireColor} strokeWidth="2.2" className=${flowCls} />
+          ${SourceCircle(65, 105, `${powerOn ? `${params.vSource || 9}V ON` : 'OFF'}`, false, pick('source', 'DC Supply'))}
+          ${SwitchH(124, 30, swClosed, onToggleParam ? () => onToggleParam('switchClosed') : null)}
           ${branchXs.map((x, bIdx) => html`
             <g key=${x}>
               <line x1=${x} y1="30" x2=${x} y2="178" stroke=${wireColor} strokeWidth="1.8" />
               ${ResistorV(x, resY, `R${bIdx + 1}`, pick('resistor', `Branch Resistor R${bIdx + 1}`))}
-              ${ledYs.map((ly, lIdx) => LedV(x, ly, `D${bIdx + 1}.${lIdx + 1}`, lit, pick('led', `LED ${lIdx + 1}`)))}
+              ${ledYs.map((ly, lIdx) => LedV(x, ly, `D${bIdx + 1}.${lIdx + 1}`, lit, pick('led', `LED ${lIdx + 1}`), { glow: simResult.ledGlow, reversed: rev }))}
             </g>
           `)}
           <text x=${branchXs[0] - 42} y="22" fill="#94a3b8" fontSize="9">${cfg.p}P × ${cfg.s}S (${params.rBranch || 510}Ω/branch)</text>
@@ -1092,16 +1134,94 @@ export function AnalogSchematic({ circuitId, params = {}, simResult = {}, runnin
       `;
     }
 
+    if (circuitId === 'wheatstone_bridge') {
+      const wb = simResult.bridgeData || {};
+      const powerOn = params.powerOn !== false;
+      const angle = (wb.deflectionNorm || 0) * 38;
+      const gColor = !powerOn ? '#64748b' : (wb.balanced ? '#10b981' : '#f59e0b');
+      return html`
+        <g>
+          <!-- Bridge excitation rails from DC supply (65,105) to top node A (290,26) and bottom node C (290,178) -->
+          <path d="M 65 85 L 65 26 L 290 26 M 65 125 L 65 178 L 290 178" fill="none" stroke=${wireColor} strokeWidth="2.1" className=${flowCls} />
+          <!-- Four diamond bridge arms: A(290,26) -> B(185,102) -> C(290,178) -> D(395,102) -> A(290,26) -->
+          <line x1="290" y1="26" x2="185" y2="102" stroke=${wireColor} strokeWidth="2.1" className=${flowCls} />
+          <line x1="185" y1="102" x2="290" y2="178" stroke=${wireColor} strokeWidth="2.1" className=${flowCls} />
+          <line x1="290" y1="26" x2="395" y2="102" stroke=${wireColor} strokeWidth="2.1" className=${flowCls} />
+          <line x1="395" y1="102" x2="290" y2="178" stroke=${wireColor} strokeWidth="2.1" className=${flowCls} />
+          <!-- Galvanometer bridge branch B(185,102) <-> D(395,102) -->
+          <line x1="185" y1="102" x2="395" y2="102" stroke=${gColor} strokeWidth="2" />
+          ${SourceCircle(65, 105, powerOn ? `Vs ${params.vSource || 10}V` : 'Vs OFF', false, pick('source', 'Bridge DC Supply'))}
+          ${ResistorH(236, 62, `R1 ${formatSI(params.r1 || 1000, 'Ω')}`, pick('r1', 'Upper-Left Arm R1'))}
+          ${ResistorH(236, 142, `R2 ${formatSI(params.r2 || 1000, 'Ω')}`, pick('r2', 'Lower-Left Arm R2'))}
+          ${ResistorH(344, 62, `R3 ${formatSI(params.r3 || 1000, 'Ω')}`, pick('r3', 'Upper-Right Arm R3'))}
+          ${ResistorH(344, 142, `R4 ${formatSI(params.r4 || 1000, 'Ω')}`, pick('r4', 'Lower-Right Unknown Arm R4'))}
+          <!-- Junction dots -->
+          <circle cx="290" cy="26" r="4" fill="#22d3ee" />
+          <circle cx="185" cy="102" r="4" fill="#a78bfa" />
+          <circle cx="395" cy="102" r="4" fill="#a78bfa" />
+          <circle cx="290" cy="178" r="4" fill="#64748b" />
+          <text x="300" y="22" fill="#22d3ee" fontSize="9" fontWeight="bold">A (+Vs)</text>
+          <text x="166" y="96" textAnchor="end" fill="#c4b5fd" fontSize="9" fontWeight="bold">B (${(wb.vB || 0).toFixed(2)}V)</text>
+          <text x="406" y="96" fill="#c4b5fd" fontSize="9" fontWeight="bold">D (${(wb.vD || 0).toFixed(2)}V)</text>
+          <text x="300" y="192" fill="#94a3b8" fontSize="9">C (GND)</text>
+          <!-- Galvanometer G with live rotating needle -->
+          <g className="circuit-node-interactive" onClick=${pick('load', 'Center-Zero Galvanometer G')}>
+            <circle cx="290" cy="102" r="22" fill="#050914" stroke=${gColor} strokeWidth="2.3" />
+            <path d="M 275 95 A 16 16 0 0 1 305 95" fill="none" stroke="#475569" strokeWidth="1.2" />
+            <line x1="290" y1="84" x2="290" y2="89" stroke="#10b981" strokeWidth="1.5" />
+            <line x1="290" y1="112" x2="290" y2="88" stroke=${gColor} strokeWidth="2.2" strokeLinecap="round"
+                  transform="rotate(${angle} 290 112)" />
+            <circle cx="290" cy="112" r="2.5" fill=${gColor} />
+            <text x="290" y="122" textAnchor="middle" fill=${gColor} fontSize="8" fontWeight="bold">G</text>
+          </g>
+          <text x="455" y="40" textAnchor="middle" fill=${gColor} fontSize="10" fontWeight="bold">${wb.status || 'BRIDGE'}</text>
+          <text x="455" y="56" textAnchor="middle" fill="#e2e8f0" fontSize="9.5">Vout=${(wb.vOut || 0).toFixed(3)}V</text>
+          <text x="455" y="71" textAnchor="middle" fill="#94a3b8" fontSize="9">Ig=${formatSI(wb.iGalv || 0, 'A')}</text>
+          ${Ground(135, 178)}
+        </g>
+      `;
+    }
+
+    const powerOn = params.powerOn !== false;
+    const swClosed = params.switchClosed !== false;
+    const wireConnected = params.wireConnected !== false && params.faultMode !== 'open_wire';
+    const isShort = params.faultMode === 'short_resistor' || params.faultMode === 'short_supply' || (isLed && Number(params.r1) === 0);
+    const ledLit = Boolean(running && simResult.ok && (simResult.flowRate || 0) > 0 && (simResult.ledGlow || 0) > 0);
+    const activeWireCol = isShort ? '#f43f5e' : (!wireConnected ? '#f59e0b' : wireColor);
+
     return html`
       <g>
-        <path d="M 75 85 L 75 50 L 380 50 L 380 165 L 75 165 L 75 125" fill="none" stroke=${wireColor} strokeWidth="2.3" className=${flowCls} />
-        ${CurrentArrow(145, 50, 'right')}
-        ${SourceCircle(75, 105, `${params.vSource || 9}V DC`, false, pick('source', 'DC Power Supply'))}
-        ${circuitId !== 'ohms_law' ? ResistorH(210, 50, `R1 ${formatSI(params.r1 || 1000, 'Ω')}`, pick('r1', 'Resistor R1')) : null}
+        <!-- Top Loop with Switch -->
+        <path d="M 75 85 L 75 50 L 116 50 M 152 50 L 380 50 L 380 ${isLed || isPn ? 94 : 84} M 380 ${isLed || isPn ? 122 : 132} L 380 165 L 280 165 M 235 165 L 75 165 L 75 125"
+              fill="none" stroke=${activeWireCol} strokeWidth="2.3" className=${flowCls} />
+        <!-- Breakable Return Wire Segment (clickable) -->
+        <g className="circuit-node-interactive" onClick=${(e) => { e.stopPropagation(); if (onToggleParam) onToggleParam('wireConnected'); }}>
+          <rect x="233" y="152" width="49" height="26" fill="transparent" />
+          ${wireConnected
+            ? html`<line x1="235" y1="165" x2="280" y2="165" stroke=${activeWireCol} strokeWidth="2.5" className=${flowCls} />`
+            : html`
+                <line x1="235" y1="165" x2="246" y2="156" stroke="#f43f5e" strokeWidth="2.4" strokeDasharray="3 2" />
+                <circle cx="246" cy="156" r="2.5" fill="#f43f5e" />
+                <circle cx="270" cy="165" r="2.5" fill="#f43f5e" />
+                <text x="258" y="148" textAnchor="middle" fill="#fb7185" fontSize="8.5" fontWeight="bold">BROKEN WIRE</text>
+              `}
+        </g>
+        ${params.faultMode === 'short_supply' && html`
+          <g>
+            <line x1="102" y1="50" x2="102" y2="165" stroke="#f43f5e" strokeWidth="3" strokeDasharray="5 3" />
+            <text x="108" y="110" fill="#fb7185" fontSize="9" fontWeight="bold">SHORT!</text>
+          </g>
+        `}
+        ${(running && (simResult.flowRate || 0) > 0) && CurrentArrow(170, 50, 'right')}
+        ${SourceCircle(75, 105, powerOn ? `${params.vSource || 9}V ON` : 'PWR OFF', false, pick('source', 'DC Power Supply'))}
+        ${SwitchH(134, 50, swClosed, onToggleParam ? () => onToggleParam('switchClosed') : null)}
+        ${circuitId !== 'ohms_law'
+          ? ResistorH(245, 50, (params.faultMode === 'short_resistor' || Number(params.r1) === 0) ? 'R SHORT (0Ω)' : `R1 ${formatSI(params.r1 || 1000, 'Ω')}`, pick('r1', 'Resistor R1'))
+          : null}
         ${isLed
-          ? LedV(380, 108, `${params.ledColor || 'Red'} LED`, simResult.flowRate > 0, pick('led', 'Indicator LED'))
+          ? LedV(380, 108, `${params.ledColor || 'Red'} LED`, ledLit, pick('led', 'Indicator LED (Click to inspect only)'), { glow: simResult.ledGlow, reversed: params.ledPolarity === 'reverse', color: params.ledColor })
           : isPn
-            ? DiodeV(380, 108, params.polarity === 'reverse', 'D1', params.polarity !== 'reverse', pick('diode', 'PN Junction Diode'))
+            ? DiodeV(380, 108, params.polarity === 'reverse', 'D1', running && params.polarity !== 'reverse' && (simResult.flowRate || 0) > 0, pick('diode', 'PN Junction Diode'))
             : isDivider
               ? ResistorV(380, 108, `R2 ${formatSI(params.r2 || 2000, 'Ω')}`, pick('resistor', 'Divider R2'))
               : ResistorV(380, 108, `R1 ${formatSI(params.r1 || 1000, 'Ω')}`, pick('r1', 'Load Resistor R1'))}

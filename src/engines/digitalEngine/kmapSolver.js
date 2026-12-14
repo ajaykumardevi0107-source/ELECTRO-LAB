@@ -386,3 +386,169 @@ function verifyExpression(numVars, cells, groups, mode, constExpr) {
   }
   return { verified, truthTable };
 }
+
+export function parseIndexList(rawText = '', maxIndex = 15) {
+  if (!rawText || typeof rawText !== 'string') return [];
+  const nums = rawText
+    .split(/[\s,;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s !== '')
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= maxIndex);
+  return [...new Set(nums)].sort((a, b) => a - b);
+}
+
+export function getCanonicalExpressions(numVars = 4, cellValues = []) {
+  const total = 1 << numVars;
+  const layout = getKMapLayout(numVars);
+  const vars = layout.vars;
+  const minterms = [];
+  const maxterms = [];
+  const dontCares = [];
+
+  for (let i = 0; i < total; i++) {
+    const v = cellValues[i];
+    if (v === 'X' || v === 'x') dontCares.push(i);
+    else if (v) minterms.push(i);
+    else maxterms.push(i);
+  }
+
+  const mintermProducts = minterms.map((m) => {
+    const bin = toBinary(m, numVars);
+    return bin.split('').map((b, idx) => (b === '1' ? vars[idx] : `${vars[idx]}'`)).join('');
+  });
+  const maxtermSums = maxterms.map((m) => {
+    const bin = toBinary(m, numVars);
+    return `(${bin.split('').map((b, idx) => (b === '0' ? vars[idx] : `${vars[idx]}'`)).join(' + ')})`;
+  });
+
+  return {
+    minterms,
+    maxterms,
+    dontCares,
+    mintermNotation: `Σm(${minterms.join(', ') || '∅'})${dontCares.length ? ` + Σd(${dontCares.join(', ')})` : ''}`,
+    maxtermNotation: `ΠM(${maxterms.join(', ') || '∅'})${dontCares.length ? ` · Πd(${dontCares.join(', ')})` : ''}`,
+    canonicalSop: mintermProducts.length ? mintermProducts.join(' + ') : '0',
+    canonicalPos: maxtermSums.length ? maxtermSums.join(' · ') : '1'
+  };
+}
+
+/**
+ * Builds an actual 2-level IEEE logic gate netlist from a solved K-Map result.
+ * realizationMode: 'SOP' (AND-OR), 'POS' (OR-AND), 'NAND' (NAND-NAND from SOP), 'NOR' (NOR-NOR from POS)
+ */
+export function buildLogicCircuitFromKMap(numVars = 4, cellValues = [], realizationMode = 'SOP') {
+  const layout = getKMapLayout(numVars);
+  const vars = layout.vars;
+  const baseMode = (realizationMode === 'POS' || realizationMode === 'NOR') ? 'POS' : 'SOP';
+  const solved = solveKMap(numVars, cellValues, baseMode);
+
+  if (solved.expression === '0' || solved.expression === '1') {
+    return {
+      vars,
+      realizationMode,
+      baseMode,
+      expression: solved.expression,
+      isConstant: true,
+      constantValue: Number(solved.expression),
+      invertersNeeded: [],
+      stage1Gates: [],
+      stage2Gate: null,
+      truthTable: solved.truthTable
+    };
+  }
+
+  const invertersSet = new Set();
+  const stage1Gates = [];
+
+  solved.groups.forEach((g, idx) => {
+    const inputs = [];
+    for (let i = 0; i < g.pattern.length; i++) {
+      if (g.pattern[i] === '-') continue;
+      const v = vars[i];
+      const needInv = baseMode === 'SOP' ? (g.pattern[i] === '0') : (g.pattern[i] === '1');
+      if (needInv) {
+        invertersSet.add(v);
+        inputs.push(`${v}'`);
+      } else {
+        inputs.push(v);
+      }
+    }
+
+    let gateType = baseMode === 'SOP' ? 'AND' : 'OR';
+    if (realizationMode === 'NAND') gateType = inputs.length === 1 ? 'NOT' : 'NAND';
+    else if (realizationMode === 'NOR') gateType = inputs.length === 1 ? 'NOT' : 'NOR';
+    else if (inputs.length === 1) gateType = 'BUF';
+
+    stage1Gates.push({
+      id: `G1_${idx}`,
+      type: gateType,
+      inputs,
+      term: g.term,
+      pattern: g.pattern
+    });
+  });
+
+  let stage2Type = baseMode === 'SOP' ? 'OR' : 'AND';
+  if (realizationMode === 'NAND') stage2Type = stage1Gates.length === 1 ? 'NOT' : 'NAND';
+  else if (realizationMode === 'NOR') stage2Type = stage1Gates.length === 1 ? 'NOT' : 'NOR';
+  else if (stage1Gates.length === 1) stage2Type = 'BUF';
+
+  return {
+    vars,
+    realizationMode,
+    baseMode,
+    expression: solved.expression,
+    isConstant: false,
+    constantValue: null,
+    invertersNeeded: vars.filter((v) => invertersSet.has(v)),
+    stage1Gates,
+    stage2Gate: {
+      id: 'G_OUT',
+      type: stage2Type,
+      inputs: stage1Gates.map((g) => g.id)
+    },
+    truthTable: solved.truthTable
+  };
+}
+
+export function evaluateLogicNetlist(netlist, inputValues = {}) {
+  if (!netlist) return { signals: {}, output: 0 };
+  const signals = {};
+  for (const v of netlist.vars) {
+    signals[v] = inputValues[v] ? 1 : 0;
+  }
+  for (const v of (netlist.invertersNeeded || [])) {
+    signals[`${v}'`] = signals[v] ^ 1;
+  }
+
+  if (netlist.isConstant) {
+    return { signals, output: netlist.constantValue ? 1 : 0 };
+  }
+
+  const evalGate = (type, vals) => {
+    if (vals.length === 0) return 0;
+    switch (type) {
+      case 'BUF': return vals[0];
+      case 'NOT': return vals[0] ^ 1;
+      case 'AND': return vals.every((x) => x === 1) ? 1 : 0;
+      case 'OR': return vals.some((x) => x === 1) ? 1 : 0;
+      case 'NAND': return vals.every((x) => x === 1) ? 0 : 1;
+      case 'NOR': return vals.some((x) => x === 1) ? 0 : 1;
+      case 'XOR': return vals.reduce((a, b) => a ^ b, 0);
+      case 'XNOR': return vals.reduce((a, b) => a ^ b, 0) ^ 1;
+      default: return 0;
+    }
+  };
+
+  for (const g of netlist.stage1Gates) {
+    const vals = g.inputs.map((inp) => signals[inp] ?? 0);
+    signals[g.id] = evalGate(g.type, vals);
+  }
+
+  const s2Vals = netlist.stage2Gate.inputs.map((gid) => signals[gid] ?? 0);
+  const output = evalGate(netlist.stage2Gate.type, s2Vals);
+  signals[netlist.stage2Gate.id] = output;
+
+  return { signals, output };
+}

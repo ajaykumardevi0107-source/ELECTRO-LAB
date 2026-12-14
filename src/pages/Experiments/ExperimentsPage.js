@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { html } from '../../utilities/reactHtml.js';
 import { buildExperimentMarkdownReport } from '../../utilities/storage.js';
 import { downloadTextFile } from '../../utilities/engineering.js';
+import { loadPracticalProgress, resetPracticalProgress } from '../../utilities/practicalProgress.js';
 
 export function ExperimentsPage({ savedExperiments, onLoadExperiment, onDeleteExperiment }) {
   const [compareA, setCompareA] = useState('');
@@ -108,6 +109,10 @@ export function ExperimentsPage({ savedExperiments, onLoadExperiment, onDeleteEx
 }
 
 export function LearningProgressPage({ userState, analogModules, analogTopics, digitalModules, digitalTopics, onNavigate }) {
+  const [pracProgress, setPracProgress] = useState(() => loadPracticalProgress());
+  const pracEntries = Object.entries(pracProgress.completedTasks || {});
+  const pracCompletedCount = pracEntries.filter(([, v]) => v.completed).length;
+
   const renderSubjectProgress = (title, modules, topics, completedIds, color) => {
     const done = completedIds.length;
     const pct = Math.round((done / topics.length) * 100);
@@ -150,6 +155,40 @@ export function LearningProgressPage({ userState, analogModules, analogTopics, d
           Daily Goal: <strong className="text-emerald-400">${userState.todayCompletedCount} / ${userState.dailyGoalTopics} topics</strong> completed today • Total Simulations Run: <strong>${userState.simulationCount}</strong>
         </div>
         <button onClick=${() => onNavigate('examination')} className="lab-btn lab-btn-primary text-xs">Take Practice Exam →</button>
+      </div>
+
+      <!-- Practical Learning & Assessment Progress -->
+      <div className="lab-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display font-bold text-base" style=${{ color: '#34d399' }}>Practical Lab Progress & Attempt History</h3>
+            <p className="text-xs" style=${{ color: 'var(--text-secondary)' }}>
+              Verified completions: <strong>${pracCompletedCount}</strong> practical(s) • Logged attempts: <strong>${pracProgress.attempts.length}</strong>
+            </p>
+          </div>
+          ${pracProgress.attempts.length > 0 && html`
+            <button onClick=${() => setPracProgress(resetPracticalProgress())} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs text-rose-400">
+              Reset Practical Progress
+            </button>
+          `}
+        </div>
+        ${pracEntries.length === 0 && pracProgress.attempts.length === 0
+          ? html`<div className="p-3 rounded-lg text-xs" style=${{ background: 'var(--bg-input)', color: 'var(--text-muted)' }}>
+              No practical attempts logged yet. Complete tasks in Wheatstone Bridge, LED Simulator, Virtual Electronics Lab, or K-Map Practicals to record verified scores.
+            </div>`
+          : html`
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
+              ${pracProgress.attempts.slice(0, 8).map((att) => html`
+                <div key=${att.id} className="p-2.5 rounded-lg flex items-center justify-between gap-2" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="min-w-0">
+                    <div className="font-bold truncate" style=${{ color: 'var(--text-primary)' }}>${att.title}</div>
+                    <div className="text-[11px] truncate" style=${{ color: 'var(--text-muted)' }}>[${att.type}] ${att.detail}</div>
+                  </div>
+                  <span className="lab-badge ${att.passed ? 'badge-l1' : 'badge-danger'} shrink-0">${att.passed ? 'PASS' : 'RETRY'}</span>
+                </div>
+              `)}
+            </div>
+          `}
       </div>
     </div>
   `;
