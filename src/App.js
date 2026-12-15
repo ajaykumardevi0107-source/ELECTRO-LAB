@@ -261,23 +261,33 @@ export function App() {
           onSearchChange=${setSearchQuery}
           searchResults=${searchResults}
           onSelectTopic=${handleOpenTopic}
+          onNavigate=${(id) => {
+            setActivePage(id);
+            if (id === 'analog') setSelectedAnalogTopic(null);
+            if (id === 'digital') setSelectedDigitalTopic(null);
+          }}
         />
 
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
           ${renderPage()}
         </main>
 
-        <footer className="px-4 sm:px-6 py-4 border-t text-xs font-mono flex flex-wrap items-center justify-between gap-3"
+        <footer className="px-4 sm:px-6 py-4 border-t text-xs font-mono relative"
                 style=${{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>
-          <div>
-            <strong style=${{ color: 'var(--text-primary)' }}>ElecSpark – Interactive Electronics Learning & Simulation Platform</strong>
-            <span className="hidden sm:inline"> • Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering.</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button onClick=${() => setActivePage('analog')} className="hover:underline" style=${{ color: 'var(--accent-cyan-bright)' }}>Analog</button>
-            <button onClick=${() => setActivePage('digital')} className="hover:underline" style=${{ color: '#a78bfa' }}>Digital</button>
-            <button onClick=${() => setActivePage('simulator')} className="hover:underline" style=${{ color: '#fbbf24' }}>Simulator</button>
-            <button onClick=${() => setActivePage('about')} className="hover:underline" style=${{ color: 'var(--text-secondary)' }}>About</button>
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="led-dot led-dot-cyan" style=${{ width: '7px', height: '7px' }}></span>
+              <strong style=${{ color: 'var(--text-primary)' }}>ElecSpark – Interactive Electronics Learning & Simulation Platform</strong>
+              <span className="hidden md:inline"> • Learn Electronics. Design Circuits. Simulate Real-Time. Master Engineering.</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button onClick=${() => setActivePage('analog')} className="hover:underline" style=${{ color: 'var(--accent-cyan-bright)' }}>Analog</button>
+              <button onClick=${() => setActivePage('digital')} className="hover:underline" style=${{ color: 'var(--accent-purple-bright)' }}>Digital</button>
+              <button onClick=${() => setActivePage('simulator')} className="hover:underline" style=${{ color: 'var(--accent-spark-bright)' }}>Simulator</button>
+              <button onClick=${() => setActivePage('virtual_lab')} className="hover:underline" style=${{ color: 'var(--accent-emerald-bright)' }}>Breadboard</button>
+              <button onClick=${() => setActivePage('kmap')} className="hover:underline" style=${{ color: 'var(--accent-blue-bright)' }}>K-Map</button>
+              <button onClick=${() => setActivePage('about')} className="hover:underline" style=${{ color: 'var(--text-secondary)' }}>About</button>
+            </div>
           </div>
         </footer>
       </div>

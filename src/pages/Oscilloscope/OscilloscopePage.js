@@ -18,8 +18,8 @@ export function OscilloscopePage() {
   const statsB = computeWaveformStats(chB.type, chB.amp, chB.freq, chB.dc || 0, chB);
   const phaseDiff = ((chB.phase - chA.phase + 540) % 360) - 180;
 
-  const renderChannelControls = (label, ch, setCh, accent) => html`
-    <div className="lab-card p-4 space-y-3">
+  const renderChannelControls = (label, ch, setCh, accent, glowCls) => html`
+    <div className=${`lab-card ${glowCls} p-4 space-y-3`}>
       <div className="flex items-center justify-between">
         <h3 className="font-display font-bold text-base" style=${{ color: accent }}>${label}</h3>
         <label className="flex items-center gap-1.5 text-xs font-mono cursor-pointer">
@@ -89,7 +89,7 @@ export function OscilloscopePage() {
   return html`
     <div className="space-y-4 page-enter">
       <!-- Scope Screen + Timebase Controls -->
-      <div className="lab-card p-4 space-y-3">
+      <div className="lab-card glow-cyan p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display font-bold text-lg" style=${{ color: 'var(--text-primary)' }}>Dual-Channel Virtual Oscilloscope</h2>
@@ -127,23 +127,23 @@ export function OscilloscopePage() {
 
       <!-- Live Measurement Readouts -->
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs font-mono">
-        <div className="lab-card p-3">
+        <div className="lab-card glow-cyan p-3">
           <div style=${{ color: 'var(--text-muted)' }}>CH A Vpp / Vrms / DC</div>
           <div className="font-bold text-sm text-cyan-400 mt-1">${statsA.vpp.toFixed(2)} Vpp / ${statsA.vrms.toFixed(2)} V / ${statsA.vavg.toFixed(2)} V</div>
         </div>
-        <div className="lab-card p-3">
+        <div className="lab-card glow-cyan p-3">
           <div style=${{ color: 'var(--text-muted)' }}>CH A Freq / Period</div>
           <div className="font-bold text-sm text-cyan-400 mt-1">${statsA.freqHz} Hz / ${formatSI(statsA.period, 's')}</div>
         </div>
-        <div className="lab-card p-3">
+        <div className="lab-card glow-violet p-3">
           <div style=${{ color: 'var(--text-muted)' }}>CH B Vpp / Vrms / DC</div>
           <div className="font-bold text-sm text-violet-400 mt-1">${statsB.vpp.toFixed(2)} Vpp / ${statsB.vrms.toFixed(2)} V / ${statsB.vavg.toFixed(2)} V</div>
         </div>
-        <div className="lab-card p-3">
+        <div className="lab-card glow-violet p-3">
           <div style=${{ color: 'var(--text-muted)' }}>CH B Freq / Period</div>
           <div className="font-bold text-sm text-violet-400 mt-1">${statsB.freqHz} Hz / ${formatSI(statsB.period, 's')}</div>
         </div>
-        <div className="lab-card p-3 col-span-2 md:col-span-1">
+        <div className="lab-card glow-emerald p-3 col-span-2 md:col-span-1">
           <div style=${{ color: 'var(--text-muted)' }}>Phase Diff (Δφ)</div>
           <div className="font-bold text-sm text-emerald-400 mt-1">${phaseDiff}°</div>
         </div>
@@ -151,8 +151,8 @@ export function OscilloscopePage() {
 
       <!-- Channel A & B Knobs -->
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${renderChannelControls('Channel A (Cyan)', chA, setChA, '#22d3ee')}
-        ${renderChannelControls('Channel B (Purple)', chB, setChB, '#a78bfa')}
+        ${renderChannelControls('Channel A (Cyan)', chA, setChA, '#22d3ee', 'glow-cyan')}
+        ${renderChannelControls('Channel B (Purple)', chB, setChB, '#a78bfa', 'glow-violet')}
       </div>
     </div>
   `;

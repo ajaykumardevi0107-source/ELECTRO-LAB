@@ -184,21 +184,21 @@ export function SimulatorPage({
   return html`
     <div className="space-y-4 page-enter">
       <!-- Lab Mode Switcher -->
-      <div className="lab-card p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-spectrum p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           ${[
-            { id: 'analog', label: '⚡ Analog Circuits' },
-            { id: 'waveshaping', label: '∿ Diode Wave-Shaping Lab' },
-            { id: 'multiplier', label: '⟰ Voltage Multiplier Lab' },
-            { id: 'rcfilter', label: '⎍ Real-Time RC Filter Lab' },
-            { id: 'digital', label: '⊞ Digital Logic Simulator' }
+            { id: 'analog', label: '⚡ Analog Circuits', glow: 'rgba(34,211,238,0.22)', border: '#22d3ee', color: '#22d3ee' },
+            { id: 'waveshaping', label: '∿ Diode Wave-Shaping Lab', glow: 'rgba(168,85,247,0.24)', border: '#c084fc', color: '#c084fc' },
+            { id: 'multiplier', label: '⟰ Voltage Multiplier Lab', glow: 'rgba(245,158,11,0.22)', border: '#fbbf24', color: '#fbbf24' },
+            { id: 'rcfilter', label: '⎍ Real-Time RC Filter Lab', glow: 'rgba(59,130,246,0.24)', border: '#60a5fa', color: '#60a5fa' },
+            { id: 'digital', label: '⊞ Digital Logic Simulator', glow: 'rgba(16,185,129,0.22)', border: '#34d399', color: '#34d399' }
           ].map((m) => html`
             <button
               key=${m.id}
               onClick=${() => switchLabMode(m.id)}
               className="lab-btn px-3 py-1.5 text-xs sm:text-sm"
               style=${labMode === m.id
-                ? { background: 'linear-gradient(135deg, rgba(6,182,212,0.28), rgba(139,92,246,0.22))', borderColor: 'var(--accent-cyan)', color: 'var(--accent-cyan-bright)' }
+                ? { background: m.glow, borderColor: m.border, color: m.color, boxShadow: `0 0 16px -4px ${m.glow}` }
                 : { background: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
             >
               ${m.label}
@@ -292,8 +292,11 @@ export function SimulatorPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Left: Controls + Save/Load -->
             <div className="lg:col-span-4 space-y-4">
-              <div className="lab-card p-4 space-y-3">
-                <h3 className="font-display font-bold text-base" style=${{ color: 'var(--text-primary)' }}>${currentAnalogDef.name}</h3>
+              <div className="lab-card glow-cyan p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display font-bold text-base" style=${{ color: 'var(--text-primary)' }}>${currentAnalogDef.name}</h3>
+                  <span className="led-dot led-dot-cyan"></span>
+                </div>
                 <div className="space-y-3">
                   ${currentAnalogDef.controls.filter((ctrl) => !ctrl.when || ctrl.when(params)).map((ctrl) => html`
                     <div key=${ctrl.key} className="space-y-1">
@@ -340,8 +343,11 @@ export function SimulatorPage({
               </div>
 
               <!-- Standardized Measurement Panel -->
-              <div className="lab-card p-4 space-y-2.5">
-                <h4 className="font-display font-semibold text-sm" style=${{ color: 'var(--accent-cyan-bright)' }}>Measurement Panel (Live Calculated Values)</h4>
+              <div className="lab-card glow-emerald p-4 space-y-2.5">
+                <h4 className="font-display font-semibold text-sm flex items-center gap-2" style=${{ color: 'var(--accent-emerald-bright)' }}>
+                  <span className="led-dot led-dot-emerald" style=${{ width: '6px', height: '6px' }}></span>
+                  Measurement Panel (Live Calculated Values)
+                </h4>
                 <table className="w-full text-xs font-mono border-collapse">
                   <thead>
                     <tr style=${{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-muted)' }}>
@@ -369,8 +375,8 @@ export function SimulatorPage({
               </div>
 
               <!-- Save & Observation Notes -->
-              <div className="lab-card p-4 space-y-2.5">
-                <h4 className="font-display font-semibold text-sm" style=${{ color: '#a78bfa' }}>Save Circuit & Notes</h4>
+              <div className="lab-card glow-violet p-4 space-y-2.5">
+                <h4 className="font-display font-semibold text-sm" style=${{ color: 'var(--accent-purple-bright)' }}>Save Circuit & Notes</h4>
                 <input
                   type="text"
                   className="lab-input w-full text-xs"
@@ -431,7 +437,7 @@ export function SimulatorPage({
               `}
 
               ${(supportsPowerSwitch || supportsSwitch || supportsWire) && html`
-                <div className="lab-card p-3 space-y-2.5">
+                <div className="lab-card glow-amber p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-mono font-semibold" style=${{ color: 'var(--accent-cyan-bright)' }}>
                       Interactive Power, Switch & Connectivity Controls
@@ -473,7 +479,7 @@ export function SimulatorPage({
                     </div>
                   </div>
                   ${simResult.circuitStatus && html`
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px] font-mono">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
                       <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
                         <div style=${{ color: 'var(--text-muted)' }}>POWER</div>
                         <div className="font-bold" style=${{ color: simResult.circuitStatus.powerOn ? '#34d399' : '#fb7185' }}>
@@ -510,7 +516,7 @@ export function SimulatorPage({
                           ${simResult.circuitStatus.ledOn ? '● ON' : '○ OFF'}
                         </div>
                       </div>
-                      <div className="p-2 rounded-lg" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                      <div className="p-2 rounded-lg col-span-2 sm:col-span-2" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
                         <div style=${{ color: 'var(--text-muted)' }}>CONNECTION</div>
                         <div className="font-bold truncate" style=${{ color: simResult.circuitStatus.connectionStatus === 'CLOSED_VALID' || simResult.circuitStatus.connectionStatus === 'BALANCED BRIDGE' ? '#34d399' : '#fbbf24' }}>
                           ${simResult.circuitStatus.connectionStatus}
@@ -628,7 +634,7 @@ export function SimulatorPage({
               `}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="lab-card p-4 space-y-2">
+                <div className="lab-card glow-blue p-4 space-y-2">
                   <h4 className="font-display font-semibold text-sm" style=${{ color: 'var(--accent-cyan-bright)' }}>Mathematical Calculations</h4>
                   ${(simResult.calculations || []).map((c) => html`
                     <div key=${c.label} className="p-2.5 rounded-lg text-xs font-mono space-y-0.5" style=${{ background: 'var(--bg-input)' }}>
@@ -640,8 +646,8 @@ export function SimulatorPage({
                   `)}
                 </div>
 
-                <div className="lab-card p-4 space-y-2">
-                  <h4 className="font-display font-semibold text-sm" style=${{ color: '#a78bfa' }}>Circuit Model & Simplifying Assumptions</h4>
+                <div className="lab-card glow-violet p-4 space-y-2">
+                  <h4 className="font-display font-semibold text-sm" style=${{ color: 'var(--accent-purple-bright)' }}>Circuit Model & Simplifying Assumptions</h4>
                   <ul className="list-disc pl-4 space-y-1.5 text-xs" style=${{ color: 'var(--text-secondary)' }}>
                     ${(simResult.assumptions || []).map((a) => html`<li key=${a}>${a}</li>`)}
                   </ul>
@@ -680,7 +686,7 @@ export function SimulatorPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-5 space-y-4">
-              <div className="lab-card p-4 space-y-3">
+              <div className="lab-card glow-violet p-4 space-y-3">
                 <div>
                   <div className="text-xs font-mono" style=${{ color: 'var(--text-muted)' }}>${currentDigDef.group}</div>
                   <h3 className="font-display font-bold text-lg" style=${{ color: 'var(--text-primary)' }}>${currentDigDef.name}</h3>
@@ -813,7 +819,7 @@ export function SimulatorPage({
             </div>
 
             <div className="lg:col-span-7 space-y-4">
-              <div className="lab-card p-4">
+              <div className="lab-card glow-cyan p-4">
                 <${DigitalSchematic}
                   circuitId=${digitalId}
                   inputs=${digInputs}
@@ -830,7 +836,7 @@ export function SimulatorPage({
               </div>
 
               ${digTruthTable.rows.length > 0 && html`
-                <div className="lab-card p-4 overflow-x-auto">
+                <div className="lab-card glow-emerald p-4 overflow-x-auto">
                   <h4 className="font-display font-semibold text-sm mb-2" style=${{ color: 'var(--accent-cyan-bright)' }}>
                     Complete Truth Table (${digTruthTable.rows.length} rows)
                   </h4>

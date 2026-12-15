@@ -13,7 +13,7 @@ export function ExperimentsPage({ savedExperiments, onLoadExperiment, onDeleteEx
 
   return html`
     <div className="space-y-4 page-enter">
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-emerald p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display font-bold text-lg" style=${{ color: 'var(--text-primary)' }}>My Saved Experiments & Reports</h2>
           <p className="text-xs" style=${{ color: 'var(--text-secondary)' }}>Stored locally in IndexedDB. Load back into the simulator, compare trials, or export Markdown/JSON reports.</p>
@@ -117,7 +117,7 @@ export function LearningProgressPage({ userState, analogModules, analogTopics, d
     const done = completedIds.length;
     const pct = Math.round((done / topics.length) * 100);
     return html`
-      <div className="lab-card p-4 space-y-3">
+      <div className="lab-card glow-cyan p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display font-bold text-lg" style=${{ color: 'var(--text-primary)' }}>${title}</h3>
           <span className="font-mono font-bold text-sm" style=${{ color }}>${done}/${topics.length} (${pct}%)</span>
@@ -150,7 +150,7 @@ export function LearningProgressPage({ userState, analogModules, analogTopics, d
         ${renderSubjectProgress('Analog Electronics Progress', analogModules, analogTopics, userState.completedAnalogTopics, '#22d3ee')}
         ${renderSubjectProgress('Digital Electronics Progress', digitalModules, digitalTopics, userState.completedDigitalTopics, '#a78bfa')}
       </div>
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-emerald p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs" style=${{ color: 'var(--text-secondary)' }}>
           Daily Goal: <strong className="text-emerald-400">${userState.todayCompletedCount} / ${userState.dailyGoalTopics} topics</strong> completed today • Total Simulations Run: <strong>${userState.simulationCount}</strong>
         </div>

@@ -24,11 +24,52 @@
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes spectrumFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes floatCore {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes traceTravel {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
   }
 }
 
@@ -51,8 +92,17 @@
   animation: pulseNode 2.2s ease-in-out infinite;
 }
 
+.animate-float-core {
+  animation: floatCore 4.8s ease-in-out infinite;
+}
+
+.animate-trace-pulse {
+  stroke-dasharray: 40 140;
+  animation: traceTravel 3.6s linear infinite;
+}
+
 .page-enter {
-  animation: pageFadeIn 0.22s ease-out forwards;
+  animation: pageFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .led-glow-red {
@@ -65,4 +115,15 @@
 
 .led-glow-cyan {
   filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.9));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcb-orb,
+  .spectrum-line,
+  .animate-float-core,
+  .animate-trace-pulse,
+  .animate-node-pulse,
+  .page-enter {
+    animation: none !important;
+  }
 }

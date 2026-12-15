@@ -348,7 +348,7 @@ export function FilterLearningModule({ onBack }) {
   return html`
     <div className="space-y-4 page-enter">
       <!-- Top Header & Navigation Tabs -->
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-blue p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
             ${onBack && html`<button onClick=${onBack} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs">← Back</button>`}
@@ -382,7 +382,7 @@ export function FilterLearningModule({ onBack }) {
       <!-- TAB 1: 16 CHAPTERS -->
       ${activeTab === 'chapters' && html`
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-4 lab-card p-3 space-y-1.5 max-h-[75vh] overflow-y-auto">
+          <div className="lg:col-span-4 lab-card glow-cyan p-3 space-y-1.5 max-h-[75vh] overflow-y-auto">
             <div className="text-xs font-mono font-bold px-2 py-1" style=${{ color: 'var(--accent-cyan-bright)' }}>
               16 FILTER CHAPTERS
             </div>
@@ -402,7 +402,7 @@ export function FilterLearningModule({ onBack }) {
           </div>
 
           <div className="lg:col-span-8 space-y-4">
-            <div className="lab-card p-4 space-y-3">
+            <div className="lab-card glow-violet p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-mono" style=${{ color: '#a78bfa' }}>CHAPTER ${chapter.num} OF 16 • ${FILTER_TOPOLOGIES[chapter.topology].name}</div>

@@ -550,11 +550,14 @@ export function VirtualElectronicsLabPage() {
   return html`
     <div className="space-y-3 page-enter">
       <!-- Header & Mode Switcher -->
-      <div className="lab-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-emerald p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="lab-badge badge-l2">ELECTROLAB VIRTUAL ELECTRONICS LAB</span>
-            <span className="text-[11px] font-mono text-slate-400">Interactive Breadboard • MNA Solver • Real Instruments</span>
+            <span className="lab-badge badge-l1">
+              <span className="led-dot led-dot-emerald" style=${{ width: '6px', height: '6px' }}></span>
+              ELECSPARK VIRTUAL ELECTRONICS LAB
+            </span>
+            <span className="text-[11px] font-mono" style=${{ color: 'var(--text-muted)' }}>Interactive Breadboard • MNA Solver • Real Instruments</span>
           </div>
           <h2 className="font-display font-bold text-lg sm:text-xl mt-0.5" style=${{ color: 'var(--text-primary)' }}>
             Interactive Circuit Construction & Breadboard Bench
@@ -612,7 +615,7 @@ export function VirtualElectronicsLabPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         <!-- LEFT PANEL: Component Library & Guided Instructions -->
         <div className=${`lg:col-span-3 space-y-3 ${mobileTab === 'left' ? 'block' : 'hidden lg:block'}`}>
-          <div className="lab-card p-3 space-y-2.5">
+          <div className="lab-card glow-cyan p-3 space-y-2.5">
             <div className="text-xs font-mono font-bold" style=${{ color: 'var(--accent-cyan-bright)' }}>
               COMPONENT PALETTE (Click or Drag)
             </div>
@@ -637,7 +640,7 @@ export function VirtualElectronicsLabPage() {
           </div>
 
           <!-- Learn / Challenge Guide -->
-          <div className="lab-card p-3 space-y-2.5">
+          <div className="lab-card glow-violet p-3 space-y-2.5">
             <div className="text-xs font-mono font-bold" style=${{ color: '#a78bfa' }}>
               ${mode === 'learn' ? 'LEARN MODE GUIDED LABS' : mode === 'challenge' ? 'CHALLENGE MODE TASKS' : 'PRACTICE MODE STARTERS'}
             </div>
@@ -981,7 +984,7 @@ export function VirtualElectronicsLabPage() {
           </div>
 
           <!-- Live Measurement Instruments & Mini Scope -->
-          <div className="lab-card p-3 space-y-2.5">
+          <div className="lab-card glow-emerald p-3 space-y-2.5">
             <div className="text-xs font-mono font-bold" style=${{ color: '#34d399' }}>
               LIVE INSTRUMENTS & OSCILLOSCOPE
             </div>
@@ -1024,7 +1027,7 @@ export function VirtualElectronicsLabPage() {
           </div>
 
           <!-- Diagnostics & Verification Feedback -->
-          <div className="lab-card p-3 space-y-2">
+          <div className="lab-card glow-amber p-3 space-y-2">
             <div className="text-xs font-mono font-bold" style=${{ color: '#fbbf24' }}>
               CIRCUIT DIAGNOSTICS
             </div>

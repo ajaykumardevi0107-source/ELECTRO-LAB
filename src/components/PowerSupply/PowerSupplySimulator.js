@@ -245,7 +245,7 @@ export function PowerSupplySimulator({ onBack }) {
   return html`
     <div className="space-y-4 page-enter">
       <!-- Header -->
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-amber p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
             ${onBack && html`<button onClick=${onBack} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs">← Back</button>`}
@@ -300,7 +300,7 @@ export function PowerSupplySimulator({ onBack }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Left Controls -->
         <div className="lg:col-span-4 space-y-4">
-          <div className="lab-card p-4 space-y-3">
+          <div className="lab-card glow-cyan p-4 space-y-3">
             <h3 className="font-display font-bold text-sm" style=${{ color: 'var(--accent-cyan-bright)' }}>Circuit & Component Controls</h3>
 
             <div className="space-y-1">

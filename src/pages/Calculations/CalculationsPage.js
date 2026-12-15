@@ -37,7 +37,7 @@ export function CalculationsPage() {
 
   return html`
     <div className="space-y-4 page-enter">
-      <div className="lab-card p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-blue p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           <button
             onClick=${() => switchTab('analog')}
@@ -78,7 +78,7 @@ export function CalculationsPage() {
         </div>
 
         <div className="lg:col-span-8 space-y-4">
-          <div className="lab-card p-5 space-y-4">
+          <div className="lab-card glow-emerald p-5 space-y-4">
             <h2 className="font-display font-bold text-xl" style=${{ color: 'var(--text-primary)' }}>${activeCalc.name}</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

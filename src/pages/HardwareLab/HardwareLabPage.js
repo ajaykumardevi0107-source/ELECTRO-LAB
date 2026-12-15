@@ -7,7 +7,7 @@ export function HardwareLabPage({ onLaunchSimulator, onLaunchVirtualLab }) {
 
   return html`
     <div className="space-y-4 page-enter">
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-rose p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display font-bold text-lg" style=${{ color: 'var(--text-primary)' }}>
             Practical Hardware & Breadboard Translation Laboratory
@@ -39,7 +39,7 @@ export function HardwareLabPage({ onLaunchSimulator, onLaunchVirtualLab }) {
           `)}
         </div>
 
-        <div className="lg:col-span-8 lab-card p-5 space-y-4">
+        <div className="lg:col-span-8 lab-card glow-cyan p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style=${{ borderColor: 'var(--border-subtle)' }}>
             <div>
               <span className="lab-badge badge-l2">${activeLab.category}</span>

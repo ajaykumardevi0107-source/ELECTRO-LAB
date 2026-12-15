@@ -143,7 +143,7 @@ export function ComponentsPage() {
   return html`
     <div className="space-y-5 page-enter">
       <!-- Top Mode Switcher -->
-      <div className="lab-card p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-cyan p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           <button
             onClick=${() => setViewTab('pinouts')}
@@ -205,7 +205,7 @@ export function ComponentsPage() {
               `)}
             </div>
 
-            <div className="lg:col-span-8 lab-card p-5 space-y-4">
+            <div className="lg:col-span-8 lab-card glow-violet p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <span className="lab-badge badge-l2">${selectedPinItem.category}</span>
@@ -255,7 +255,7 @@ export function ComponentsPage() {
         `
         : html`
           <!-- Interactive Resistor Color Code Decoder -->
-          <div className="lab-card p-4 space-y-3">
+          <div className="lab-card glow-amber p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display font-bold text-base" style=${{ color: 'var(--accent-cyan-bright)' }}>

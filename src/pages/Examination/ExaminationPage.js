@@ -83,7 +83,7 @@ export function ExaminationPage({ userState, onRecordQuiz }) {
   return html`
     <div className="space-y-4 page-enter">
       <!-- Exam Controls -->
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-rose p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <select className="lab-select text-xs" value=${levelFilter} onChange=${(e) => { setLevelFilter(e.target.value); setSubmitted(false); }}>
             <option value="all">All Levels (${QUESTION_BANK.length} Questions)</option>

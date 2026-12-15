@@ -142,7 +142,7 @@ export function KMapPage() {
   return html`
     <div className="space-y-4 page-enter">
       <!-- Top Controls -->
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-violet p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-mono" style=${{ color: 'var(--text-secondary)' }}>Variables:</span>
           ${[2, 3, 4].map((v) => html`

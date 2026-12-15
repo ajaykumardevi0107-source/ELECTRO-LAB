@@ -64,9 +64,9 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
   return html`
     <div className="space-y-4 page-enter">
       <!-- Top Bar -->
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className=${`lab-card ${isAnalog ? 'glow-cyan' : 'glow-violet'} p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3`}>
         <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <button onClick=${onBack} className="lab-btn lab-btn-ghost px-2.5 py-1 text-xs">← Back to Modules</button>
             <span className="lab-badge badge-l${topic.level}">Level ${topic.level}</span>
             <span className="text-xs font-mono" style=${{ color: 'var(--text-muted)' }}>${topic.moduleTitle}</span>
@@ -79,12 +79,12 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick=${() => onToggleComplete(topic)}
-            className=${`lab-btn ${isCompleted ? 'lab-btn-secondary' : 'lab-btn-ghost'}`}
+            className=${`lab-btn ${isCompleted ? 'lab-btn-emerald' : 'lab-btn-ghost'}`}
           >
             ${isCompleted ? '✓ Completed' : '○ Mark Complete'}
           </button>
           ${topic.simId === 'psu_5v_dc' && onNavigate && html`
-            <button onClick=${() => onNavigate('power_supply')} className="lab-btn lab-btn-purple">
+            <button onClick=${() => onNavigate('power_supply')} className="lab-btn lab-btn-amber">
               🔋 Open 5 V PSU Workbench
             </button>
           `}
@@ -229,7 +229,7 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
               </div>`}
         </div>
 
-        <div className="lg:col-span-5 lab-card p-4 space-y-3">
+        <div className="lg:col-span-5 lab-card glow-blue p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display font-semibold text-sm flex items-center gap-2" style=${{ color: 'var(--accent-cyan-bright)' }}>
               🔍 Explain This Circuit
@@ -275,7 +275,7 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
 
       <!-- Complete Structured Teaching Sections -->
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="lab-card p-4 space-y-2.5">
+        <div className="lab-card glow-cyan p-4 sm:p-5 space-y-2.5">
           <h3 className="font-display font-semibold text-base" style=${{ color: 'var(--accent-cyan-bright)' }}>Definition & Introduction</h3>
           <p className="text-sm font-medium" style=${{ color: 'var(--text-primary)' }}>${content.definition}</p>
           <p className="text-sm leading-relaxed" style=${{ color: 'var(--text-secondary)' }}>${content.introduction}</p>
@@ -285,8 +285,8 @@ export function TopicDetailView({ topic, isCompleted, onToggleComplete, onBack, 
           <p className="text-sm leading-relaxed" style=${{ color: 'var(--text-secondary)' }}>${content.workingPrinciple}</p>
         </div>
 
-        <div className="lab-card p-4 space-y-2.5">
-          <h3 className="font-display font-semibold text-base" style=${{ color: '#a78bfa' }}>Mathematics, Derivation & Solved Problem</h3>
+        <div className="lab-card glow-violet p-4 sm:p-5 space-y-2.5">
+          <h3 className="font-display font-semibold text-base" style=${{ color: 'var(--accent-purple-bright)' }}>Mathematics, Derivation & Solved Problem</h3>
           <div className="p-3 rounded-lg font-mono text-xs" style=${{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', color: 'var(--accent-cyan-bright)' }}>
             <div className="text-[11px] mb-1" style=${{ color: 'var(--text-muted)' }}>MATHEMATICAL FORMULA</div>
             ${content.mathematicalFormula}

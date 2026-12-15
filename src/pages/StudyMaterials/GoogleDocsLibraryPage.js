@@ -142,7 +142,7 @@ export function GoogleDocsLibraryPage() {
 
   return html`
     <div className="space-y-4 page-enter">
-      <div className="lab-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="lab-card glow-cyan p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="lab-badge badge-l2">Study Materials</span>

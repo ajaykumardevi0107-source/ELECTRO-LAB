@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" href="./src/assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     window.tailwind = window.tailwind || {};
@@ -23,15 +23,20 @@
       theme: {
         extend: {
           colors: {
-            navy: '#060a13',
-            graphite: '#0f172a',
-            panel: '#131c2e',
-            cyanLab: '#06b6d4',
-            purpleLab: '#8b5cf6'
+            navy: '#040814',
+            graphite: '#0b1224',
+            panel: '#101a33',
+            cyanLab: '#22d3ee',
+            blueLab: '#3b82f6',
+            purpleLab: '#a855f7',
+            emeraldLab: '#10b981',
+            amberLab: '#f59e0b',
+            roseLab: '#f43f5e'
           },
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            tech: ['Orbitron', 'Space Grotesk', 'sans-serif'],
             mono: ['JetBrains Mono', 'Consolas', 'monospace']
           }
         }
@@ -51,7 +56,12 @@
   <link rel="stylesheet" href="./src/styles/animations.css" />
 </head>
 <body class="lab-body">
-  <div class="pcb-backdrop" aria-hidden="true"></div>
+  <div class="pcb-backdrop" aria-hidden="true">
+    <div class="pcb-orb pcb-orb-cyan"></div>
+    <div class="pcb-orb pcb-orb-violet"></div>
+    <div class="pcb-orb pcb-orb-amber"></div>
+    <div class="pcb-orb pcb-orb-emerald"></div>
+  </div>
   <div id="root">
     <div class="boot-loader">
       <div class="boot-chip">
