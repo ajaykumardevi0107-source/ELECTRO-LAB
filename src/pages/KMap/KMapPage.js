@@ -208,29 +208,29 @@ export function KMapPage() {
       `}
 
       <!-- Direct Minterm / Maxterm / Don't-Care Entry -->
-      <div className="lab-panel p-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
-        <div className="flex items-center gap-2">
+      <div className="lab-panel p-3 grid grid-cols-1 xl:grid-cols-3 gap-3 text-xs font-mono">
+        <div className="flex items-center gap-2 min-w-0">
           <span className="text-emerald-400 shrink-0">Σm (1s):</span>
-          <input type="text" className="lab-input flex-1 text-xs" placeholder="e.g. 0,1,2,5,8"
+          <input type="text" className="lab-input flex-1 min-w-0 text-xs" placeholder="e.g. 0,1,2,5,8"
                  value=${mintermText} onInput=${(e) => setMintermText(e.target.value)} />
           <button onClick=${applyMinterms} className="lab-btn lab-btn-secondary px-2.5 py-1 text-xs shrink-0">Apply Σm</button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <span className="text-rose-400 shrink-0">ΠM (0s):</span>
-          <input type="text" className="lab-input flex-1 text-xs" placeholder="e.g. 3,4,6,7"
+          <input type="text" className="lab-input flex-1 min-w-0 text-xs" placeholder="e.g. 3,4,6,7"
                  value=${maxtermText} onInput=${(e) => setMaxtermText(e.target.value)} />
           <button onClick=${applyMaxterms} className="lab-btn lab-btn-secondary px-2.5 py-1 text-xs shrink-0">Apply ΠM</button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <span className="text-amber-400 shrink-0">Don't-Care (X):</span>
-          <input type="text" className="lab-input flex-1 text-xs" placeholder="e.g. 7,15"
+          <input type="text" className="lab-input flex-1 min-w-0 text-xs" placeholder="e.g. 7,15"
                  value=${dontCareText} onInput=${(e) => setDontCareText(e.target.value)} />
         </div>
       </div>
 
       <!-- K-Map Grid & Result Summary -->
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-6 lab-card p-4 space-y-3">
+        <div className="lg:col-span-6 lab-card glow-cyan p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-display font-bold text-base" style=${{ color: 'var(--text-primary)' }}>
               Interactive ${numVars}-Variable Karnaugh Map (Gray Code)
